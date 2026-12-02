@@ -22,6 +22,8 @@ GROUND_TRUTH_COLUMNS: FrozenSet[str] = frozenset(
         "attack_label",
         "attack_layers",
         "attack_mapping",
+        "attack_mapping_candidate",
+        "attack_mapping_status",
         "ground_truth_source",
         "scenario_id",
     }

@@ -1,0 +1,950 @@
+{
+  "schema_name": "zeek_lab_metadata_v1",
+  "feature_version": "1.0.0",
+  "label_version": "1.0.0",
+  "generated_at_utc": "2026-12-02T21:01:56Z",
+  "policy": "STRICT_NO_RAW_L7_PAYLOAD",
+  "sensors_config_status": "sensors/local.zeek pending teammate handoff",
+  "num_rows": 2847,
+  "num_columns": 81,
+  "feature_groups": {
+    "L3_L4": [
+      "proto",
+      "dst_port",
+      "conn_state",
+      "duration",
+      "flow_duration_ms",
+      "orig_pkts",
+      "resp_pkts",
+      "orig_bytes",
+      "resp_bytes",
+      "in_pkts",
+      "out_pkts",
+      "in_bytes",
+      "out_bytes",
+      "is_tls_port",
+      "is_ssh_port",
+      "bytes_ratio",
+      "pkts_ratio",
+      "src_to_dst_avg_throughput",
+      "previous_gap_in_window_s",
+      "recent_session_gap_std_s",
+      "recent_window_gap_std_s",
+      "prior_connections_50ms",
+      "prior_connections_100ms",
+      "prior_connections_250ms"
+    ],
+    "L5_L6": [
+      "security_proto",
+      "tls_version",
+      "tls_cipher",
+      "tls_cipher_class",
+      "tls_curve",
+      "tls_group_class",
+      "session_resumed",
+      "handshake_status",
+      "cert_observed",
+      "cert_matches_enrolled",
+      "cert_status",
+      "cert_spki_token",
+      "cert_chain_len",
+      "cert_key_type",
+      "cert_key_bits",
+      "cert_validity_days",
+      "ssh_metadata_available",
+      "ssh_proto_version",
+      "ssh_kex_alg",
+      "ssh_kex_class",
+      "ssh_cipher_alg",
+      "ssh_cipher_class",
+      "ssh_mac_alg",
+      "ssh_mac_class",
+      "ssh_host_key_alg",
+      "baseline_fp_prevalence",
+      "new_edge_score",
+      "session_rate_5m",
+      "fanout_5m",
+      "is_new_src_host",
+      "is_new_src_in_context"
+    ],
+    "fusion": [
+      "proto",
+      "dst_port",
+      "conn_state",
+      "duration",
+      "flow_duration_ms",
+      "orig_pkts",
+      "resp_pkts",
+      "orig_bytes",
+      "resp_bytes",
+      "in_pkts",
+      "out_pkts",
+      "in_bytes",
+      "out_bytes",
+      "is_tls_port",
+      "is_ssh_port",
+      "bytes_ratio",
+      "pkts_ratio",
+      "src_to_dst_avg_throughput",
+      "previous_gap_in_window_s",
+      "recent_session_gap_std_s",
+      "recent_window_gap_std_s",
+      "prior_connections_50ms",
+      "prior_connections_100ms",
+      "prior_connections_250ms",
+      "security_proto",
+      "tls_version",
+      "tls_cipher",
+      "tls_cipher_class",
+      "tls_curve",
+      "tls_group_class",
+      "session_resumed",
+      "handshake_status",
+      "cert_observed",
+      "cert_matches_enrolled",
+      "cert_status",
+      "cert_spki_token",
+      "cert_chain_len",
+      "cert_key_type",
+      "cert_key_bits",
+      "cert_validity_days",
+      "ssh_metadata_available",
+      "ssh_proto_version",
+      "ssh_kex_alg",
+      "ssh_kex_class",
+      "ssh_cipher_alg",
+      "ssh_cipher_class",
+      "ssh_mac_alg",
+      "ssh_mac_class",
+      "ssh_host_key_alg",
+      "baseline_fp_prevalence",
+      "new_edge_score",
+      "session_rate_5m",
+      "fanout_5m",
+      "is_new_src_host",
+      "is_new_src_in_context"
+    ],
+    "context": [
+      "session_id",
+      "event_id",
+      "flow_order_id",
+      "window_id",
+      "time_bucket",
+      "raw_window_id",
+      "ts_start",
+      "ts_epoch",
+      "src_host_token",
+      "dst_host_token",
+      "src_role",
+      "dst_role",
+      "episode",
+      "evidence_scope",
+      "proto_name",
+      "split",
+      "split_cohort"
+    ],
+    "ground_truth": [
+      "label",
+      "scenario_id",
+      "attack_family",
+      "attack_label",
+      "attack_layers",
+      "attack_mapping",
+      "attack_mapping_candidate",
+      "attack_mapping_status",
+      "ground_truth_source"
+    ]
+  },
+  "canonical_mappings": {
+    "tls_cipher_class": {
+      "TLS_AES_256_GCM_SHA384": "tls13_aead_aes256_gcm_sha384",
+      "TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384": "ecdhe_ecdsa_aead_aes256_gcm_sha384",
+      "TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384": "ecdhe_rsa_aead_aes256_gcm_sha384"
+    },
+    "ssh_kex_class": {
+      "curve25519-sha256": "curve25519_sha256",
+      "curve25519-sha256@libssh.org": "curve25519_sha256_libssh",
+      "diffie-hellman-group14-sha256": "dh_modp2048_sha256",
+      "ecdh-sha2-nistp256": "ecdh_nistp256",
+      "ecdh-sha2-nistp384": "ecdh_nistp384"
+    },
+    "ssh_cipher_class": {
+      "chacha20-poly1305@openssh.com": "aead_chacha20_poly1305",
+      "aes256-gcm@openssh.com": "aead_aes256_gcm",
+      "aes256-ctr": "ctr_aes256",
+      "aes128-ctr": "ctr_aes128"
+    },
+    "ssh_mac_class": {
+      "umac-64-etm@openssh.com": "etm_umac_64",
+      "hmac-sha2-256-etm@openssh.com": "etm_hmac_sha2_256",
+      "hmac-sha2-256": "hmac_sha2_256",
+      "hmac-sha2-512": "hmac_sha2_512"
+    },
+    "cert_status": "derived from cert_observed + cert_matches_enrolled + x509 validity -> valid/untrusted/expired/None",
+    "label": "0 if attack_label == 'benign' else 1"
+  },
+  "columns": [
+    {
+      "name": "session_id",
+      "dtype": "str",
+      "group": "context",
+      "non_null_count": 2847,
+      "null_count": 0
+    },
+    {
+      "name": "event_id",
+      "dtype": "str",
+      "group": "context",
+      "non_null_count": 2847,
+      "null_count": 0
+    },
+    {
+      "name": "flow_order_id",
+      "dtype": "int64",
+      "group": "context",
+      "non_null_count": 2847,
+      "null_count": 0
+    },
+    {
+      "name": "window_id",
+      "dtype": "int64",
+      "group": "context",
+      "non_null_count": 2847,
+      "null_count": 0
+    },
+    {
+      "name": "time_bucket",
+      "dtype": "int64",
+      "group": "context",
+      "non_null_count": 2847,
+      "null_count": 0
+    },
+    {
+      "name": "raw_window_id",
+      "dtype": "str",
+      "group": "context",
+      "non_null_count": 2847,
+      "null_count": 0
+    },
+    {
+      "name": "ts_start",
+      "dtype": "str",
+      "group": "context",
+      "non_null_count": 2847,
+      "null_count": 0
+    },
+    {
+      "name": "ts_epoch",
+      "dtype": "float64",
+      "group": "context",
+      "non_null_count": 2847,
+      "null_count": 0
+    },
+    {
+      "name": "src_host_token",
+      "dtype": "str",
+      "group": "context",
+      "non_null_count": 2847,
+      "null_count": 0
+    },
+    {
+      "name": "dst_host_token",
+      "dtype": "str",
+      "group": "context",
+      "non_null_count": 2847,
+      "null_count": 0
+    },
+    {
+      "name": "src_role",
+      "dtype": "str",
+      "group": "context",
+      "non_null_count": 2847,
+      "null_count": 0
+    },
+    {
+      "name": "dst_role",
+      "dtype": "str",
+      "group": "context",
+      "non_null_count": 2847,
+      "null_count": 0
+    },
+    {
+      "name": "episode",
+      "dtype": "str",
+      "group": "context",
+      "non_null_count": 1669,
+      "null_count": 1178
+    },
+    {
+      "name": "evidence_scope",
+      "dtype": "str",
+      "group": "context",
+      "non_null_count": 2847,
+      "null_count": 0
+    },
+    {
+      "name": "proto_name",
+      "dtype": "str",
+      "group": "context",
+      "non_null_count": 2847,
+      "null_count": 0
+    },
+    {
+      "name": "proto",
+      "dtype": "int64",
+      "group": "L3_L4",
+      "non_null_count": 2847,
+      "null_count": 0
+    },
+    {
+      "name": "dst_port",
+      "dtype": "int64",
+      "group": "L3_L4",
+      "non_null_count": 2847,
+      "null_count": 0
+    },
+    {
+      "name": "conn_state",
+      "dtype": "str",
+      "group": "L3_L4",
+      "non_null_count": 2847,
+      "null_count": 0
+    },
+    {
+      "name": "duration",
+      "dtype": "float64",
+      "group": "L3_L4",
+      "non_null_count": 2847,
+      "null_count": 0
+    },
+    {
+      "name": "flow_duration_ms",
+      "dtype": "int64",
+      "group": "L3_L4",
+      "non_null_count": 2847,
+      "null_count": 0
+    },
+    {
+      "name": "orig_pkts",
+      "dtype": "int64",
+      "group": "L3_L4",
+      "non_null_count": 2847,
+      "null_count": 0
+    },
+    {
+      "name": "resp_pkts",
+      "dtype": "int64",
+      "group": "L3_L4",
+      "non_null_count": 2847,
+      "null_count": 0
+    },
+    {
+      "name": "orig_bytes",
+      "dtype": "int64",
+      "group": "L3_L4",
+      "non_null_count": 2847,
+      "null_count": 0
+    },
+    {
+      "name": "resp_bytes",
+      "dtype": "int64",
+      "group": "L3_L4",
+      "non_null_count": 2847,
+      "null_count": 0
+    },
+    {
+      "name": "in_pkts",
+      "dtype": "int64",
+      "group": "L3_L4",
+      "non_null_count": 2847,
+      "null_count": 0
+    },
+    {
+      "name": "out_pkts",
+      "dtype": "int64",
+      "group": "L3_L4",
+      "non_null_count": 2847,
+      "null_count": 0
+    },
+    {
+      "name": "in_bytes",
+      "dtype": "int64",
+      "group": "L3_L4",
+      "non_null_count": 2847,
+      "null_count": 0
+    },
+    {
+      "name": "out_bytes",
+      "dtype": "int64",
+      "group": "L3_L4",
+      "non_null_count": 2847,
+      "null_count": 0
+    },
+    {
+      "name": "is_tls_port",
+      "dtype": "int8",
+      "group": "L3_L4",
+      "non_null_count": 2847,
+      "null_count": 0
+    },
+    {
+      "name": "is_ssh_port",
+      "dtype": "int8",
+      "group": "L3_L4",
+      "non_null_count": 2847,
+      "null_count": 0
+    },
+    {
+      "name": "bytes_ratio",
+      "dtype": "float32",
+      "group": "L3_L4",
+      "non_null_count": 2847,
+      "null_count": 0
+    },
+    {
+      "name": "pkts_ratio",
+      "dtype": "float32",
+      "group": "L3_L4",
+      "non_null_count": 2847,
+      "null_count": 0
+    },
+    {
+      "name": "src_to_dst_avg_throughput",
+      "dtype": "float64",
+      "group": "L3_L4",
+      "non_null_count": 2847,
+      "null_count": 0
+    },
+    {
+      "name": "previous_gap_in_window_s",
+      "dtype": "float64",
+      "group": "L3_L4",
+      "non_null_count": 1948,
+      "null_count": 899
+    },
+    {
+      "name": "recent_session_gap_std_s",
+      "dtype": "float64",
+      "group": "L3_L4",
+      "non_null_count": 1770,
+      "null_count": 1077
+    },
+    {
+      "name": "recent_window_gap_std_s",
+      "dtype": "float64",
+      "group": "L3_L4",
+      "non_null_count": 1098,
+      "null_count": 1749
+    },
+    {
+      "name": "prior_connections_50ms",
+      "dtype": "int64",
+      "group": "L3_L4",
+      "non_null_count": 2847,
+      "null_count": 0
+    },
+    {
+      "name": "prior_connections_100ms",
+      "dtype": "int64",
+      "group": "L3_L4",
+      "non_null_count": 2847,
+      "null_count": 0
+    },
+    {
+      "name": "prior_connections_250ms",
+      "dtype": "int64",
+      "group": "L3_L4",
+      "non_null_count": 2847,
+      "null_count": 0
+    },
+    {
+      "name": "security_proto",
+      "dtype": "str",
+      "group": "L5_L6",
+      "non_null_count": 2847,
+      "null_count": 0
+    },
+    {
+      "name": "tls_version",
+      "dtype": "str",
+      "group": "L5_L6",
+      "non_null_count": 1669,
+      "null_count": 1178
+    },
+    {
+      "name": "tls_cipher",
+      "dtype": "str",
+      "group": "L5_L6",
+      "non_null_count": 1669,
+      "null_count": 1178
+    },
+    {
+      "name": "tls_cipher_class",
+      "dtype": "str",
+      "group": "L5_L6",
+      "non_null_count": 1669,
+      "null_count": 1178
+    },
+    {
+      "name": "tls_curve",
+      "dtype": "str",
+      "group": "L5_L6",
+      "non_null_count": 400,
+      "null_count": 2447
+    },
+    {
+      "name": "tls_group_class",
+      "dtype": "str",
+      "group": "L5_L6",
+      "non_null_count": 400,
+      "null_count": 2447
+    },
+    {
+      "name": "session_resumed",
+      "dtype": "float64",
+      "group": "L5_L6",
+      "non_null_count": 1669,
+      "null_count": 1178
+    },
+    {
+      "name": "handshake_status",
+      "dtype": "str",
+      "group": "L5_L6",
+      "non_null_count": 1669,
+      "null_count": 1178
+    },
+    {
+      "name": "cert_observed",
+      "dtype": "float64",
+      "group": "L5_L6",
+      "non_null_count": 1669,
+      "null_count": 1178
+    },
+    {
+      "name": "cert_matches_enrolled",
+      "dtype": "float64",
+      "group": "L5_L6",
+      "non_null_count": 1009,
+      "null_count": 1838
+    },
+    {
+      "name": "cert_status",
+      "dtype": "str",
+      "group": "L5_L6",
+      "non_null_count": 1009,
+      "null_count": 1838
+    },
+    {
+      "name": "cert_spki_token",
+      "dtype": "str",
+      "group": "L5_L6",
+      "non_null_count": 1009,
+      "null_count": 1838
+    },
+    {
+      "name": "cert_chain_len",
+      "dtype": "float64",
+      "group": "L5_L6",
+      "non_null_count": 1009,
+      "null_count": 1838
+    },
+    {
+      "name": "cert_key_type",
+      "dtype": "str",
+      "group": "L5_L6",
+      "non_null_count": 1009,
+      "null_count": 1838
+    },
+    {
+      "name": "cert_key_bits",
+      "dtype": "float64",
+      "group": "L5_L6",
+      "non_null_count": 1009,
+      "null_count": 1838
+    },
+    {
+      "name": "cert_validity_days",
+      "dtype": "float64",
+      "group": "L5_L6",
+      "non_null_count": 1009,
+      "null_count": 1838
+    },
+    {
+      "name": "ssh_metadata_available",
+      "dtype": "float64",
+      "group": "L5_L6",
+      "non_null_count": 874,
+      "null_count": 1973
+    },
+    {
+      "name": "ssh_proto_version",
+      "dtype": "float64",
+      "group": "L5_L6",
+      "non_null_count": 873,
+      "null_count": 1974
+    },
+    {
+      "name": "ssh_kex_alg",
+      "dtype": "str",
+      "group": "L5_L6",
+      "non_null_count": 873,
+      "null_count": 1974
+    },
+    {
+      "name": "ssh_kex_class",
+      "dtype": "str",
+      "group": "L5_L6",
+      "non_null_count": 873,
+      "null_count": 1974
+    },
+    {
+      "name": "ssh_cipher_alg",
+      "dtype": "str",
+      "group": "L5_L6",
+      "non_null_count": 873,
+      "null_count": 1974
+    },
+    {
+      "name": "ssh_cipher_class",
+      "dtype": "str",
+      "group": "L5_L6",
+      "non_null_count": 873,
+      "null_count": 1974
+    },
+    {
+      "name": "ssh_mac_alg",
+      "dtype": "str",
+      "group": "L5_L6",
+      "non_null_count": 873,
+      "null_count": 1974
+    },
+    {
+      "name": "ssh_mac_class",
+      "dtype": "str",
+      "group": "L5_L6",
+      "non_null_count": 873,
+      "null_count": 1974
+    },
+    {
+      "name": "ssh_host_key_alg",
+      "dtype": "str",
+      "group": "L5_L6",
+      "non_null_count": 873,
+      "null_count": 1974
+    },
+    {
+      "name": "baseline_fp_prevalence",
+      "dtype": "float64",
+      "group": "L5_L6",
+      "non_null_count": 0,
+      "null_count": 2847
+    },
+    {
+      "name": "new_edge_score",
+      "dtype": "float64",
+      "group": "L5_L6",
+      "non_null_count": 2847,
+      "null_count": 0
+    },
+    {
+      "name": "session_rate_5m",
+      "dtype": "float64",
+      "group": "L5_L6",
+      "non_null_count": 2847,
+      "null_count": 0
+    },
+    {
+      "name": "fanout_5m",
+      "dtype": "float64",
+      "group": "L5_L6",
+      "non_null_count": 2847,
+      "null_count": 0
+    },
+    {
+      "name": "is_new_src_host",
+      "dtype": "int64",
+      "group": "L5_L6",
+      "non_null_count": 2847,
+      "null_count": 0
+    },
+    {
+      "name": "is_new_src_in_context",
+      "dtype": "int64",
+      "group": "L5_L6",
+      "non_null_count": 2847,
+      "null_count": 0
+    },
+    {
+      "name": "label",
+      "dtype": "int64",
+      "group": "ground_truth",
+      "non_null_count": 2847,
+      "null_count": 0
+    },
+    {
+      "name": "scenario_id",
+      "dtype": "str",
+      "group": "ground_truth",
+      "non_null_count": 2847,
+      "null_count": 0
+    },
+    {
+      "name": "attack_family",
+      "dtype": "str",
+      "group": "ground_truth",
+      "non_null_count": 2847,
+      "null_count": 0
+    },
+    {
+      "name": "attack_label",
+      "dtype": "str",
+      "group": "ground_truth",
+      "non_null_count": 2847,
+      "null_count": 0
+    },
+    {
+      "name": "attack_layers",
+      "dtype": "str",
+      "group": "ground_truth",
+      "non_null_count": 1010,
+      "null_count": 1837
+    },
+    {
+      "name": "attack_mapping",
+      "dtype": "object",
+      "group": "ground_truth",
+      "non_null_count": 0,
+      "null_count": 2847
+    },
+    {
+      "name": "attack_mapping_candidate",
+      "dtype": "str",
+      "group": "ground_truth",
+      "non_null_count": 554,
+      "null_count": 2293
+    },
+    {
+      "name": "attack_mapping_status",
+      "dtype": "str",
+      "group": "ground_truth",
+      "non_null_count": 2847,
+      "null_count": 0
+    },
+    {
+      "name": "ground_truth_source",
+      "dtype": "str",
+      "group": "ground_truth",
+      "non_null_count": 2847,
+      "null_count": 0
+    },
+    {
+      "name": "split",
+      "dtype": "str",
+      "group": "context",
+      "non_null_count": 2847,
+      "null_count": 0
+    },
+    {
+      "name": "split_cohort",
+      "dtype": "str",
+      "group": "context",
+      "non_null_count": 2847,
+      "null_count": 0
+    }
+  ],
+  "split_summary": {
+    "strategy": "Stratified Campaign Temporal + src_host_token Holdout (Section 14)",
+    "total_rows": 2847,
+    "total_src_hosts": 396,
+    "total_dst_hosts": 449,
+    "unseen_attack_labels": [],
+    "splits": {
+      "train": {
+        "rows": 2072,
+        "src_hosts": 279,
+        "dst_hosts": 315,
+        "attack_labels": {
+          "benign": 1315,
+          "ssh_bruteforce_behavior": 191,
+          "scan/dos_context": 108,
+          "ssh_crypto_policy_violation": 84,
+          "ssh_new_path": 83,
+          "aitm_fixture": 81,
+          "tls_policy_violation": 70,
+          "cert_identity_anomaly": 70,
+          "encrypted_beacon": 70
+        },
+        "attack_layers": {
+          "benign": 1315,
+          "L3/L4|L5/L6": 344,
+          "L5/L6": 305,
+          "L3/L4": 108
+        }
+      },
+      "val": {
+        "rows": 402,
+        "src_hosts": 60,
+        "dst_hosts": 71,
+        "attack_labels": {
+          "benign": 270,
+          "scan/dos_context": 24,
+          "aitm_fixture": 18,
+          "ssh_new_path": 18,
+          "encrypted_beacon": 15,
+          "tls_policy_violation": 15,
+          "cert_identity_anomaly": 15,
+          "ssh_bruteforce_behavior": 15,
+          "ssh_crypto_policy_violation": 12
+        },
+        "attack_layers": {
+          "benign": 270,
+          "L5/L6": 60,
+          "L3/L4|L5/L6": 48,
+          "L3/L4": 24
+        }
+      },
+      "test": {
+        "rows": 373,
+        "src_hosts": 57,
+        "dst_hosts": 67,
+        "attack_labels": {
+          "benign": 252,
+          "scan/dos_context": 20,
+          "ssh_new_path": 18,
+          "encrypted_beacon": 15,
+          "cert_identity_anomaly": 15,
+          "tls_policy_violation": 15,
+          "aitm_fixture": 15,
+          "ssh_bruteforce_behavior": 15,
+          "ssh_crypto_policy_violation": 8
+        },
+        "attack_layers": {
+          "benign": 252,
+          "L5/L6": 53,
+          "L3/L4|L5/L6": 48,
+          "L3/L4": 20
+        }
+      }
+    },
+    "strata": {
+      "2026-11-26:ssh_bf_crypto_group": {
+        "hosts": {
+          "train": 2,
+          "val": 0,
+          "test": 0
+        },
+        "rows": {
+          "train": 158,
+          "val": 0,
+          "test": 0
+        }
+      },
+      "2026-12-01:ssh_bf_crypto_group": {
+        "hosts": {
+          "train": 27,
+          "val": 6,
+          "test": 5
+        },
+        "rows": {
+          "train": 186,
+          "val": 39,
+          "test": 33
+        }
+      },
+      "benign_ssh_group": {
+        "hosts": {
+          "train": 77,
+          "val": 16,
+          "test": 17
+        },
+        "rows": {
+          "train": 240,
+          "val": 48,
+          "test": 51
+        }
+      },
+      "benign_tls_group": {
+        "hosts": {
+          "train": 78,
+          "val": 17,
+          "test": 16
+        },
+        "rows": {
+          "train": 747,
+          "val": 153,
+          "test": 141
+        }
+      },
+      "ssh_new_path_group": {
+        "hosts": {
+          "train": 27,
+          "val": 6,
+          "test": 6
+        },
+        "rows": {
+          "train": 83,
+          "val": 18,
+          "test": 18
+        }
+      },
+      "tcp_scan_group": {
+        "hosts": {
+          "train": 27,
+          "val": 6,
+          "test": 5
+        },
+        "rows": {
+          "train": 216,
+          "val": 48,
+          "test": 40
+        }
+      },
+      "tls_aitm_group": {
+        "hosts": {
+          "train": 27,
+          "val": 6,
+          "test": 5
+        },
+        "rows": {
+          "train": 162,
+          "val": 36,
+          "test": 30
+        }
+      },
+      "tls_ep1_20_group": {
+        "hosts": {
+          "train": 14,
+          "val": 3,
+          "test": 3
+        },
+        "rows": {
+          "train": 280,
+          "val": 60,
+          "test": 60
+        }
+      }
+    },
+    "leakage_checks": {
+      "passed": true,
+      "src_host_overlap_train_val": 0,
+      "src_host_overlap_train_test": 0,
+      "src_host_overlap_val_test": 0,
+      "temporal_order_violations": 0,
+      "shared_dst_host_tokens_count": 3,
+      "shared_dst_host_tokens_note": "Episodes 1-20 share a single TLS server dst_host_token and early SSH episodes share a lab SSH server; Host Holdout is strictly enforced on src_host_token."
+    }
+  },
+  "sha256_checksums": {
+    "conn.json": "4bfe94824444d0f38f892a88ef9dc2f31b855f696c3b2e836fbdd7a190ab395b",
+    "ssl.json": "54406e20e36feb0135d5e4310bf209b0d5462ca0e706c29437b763acbf798650",
+    "x509.json": "7719cceffc21dd749f1d4004d695bf78265c7b1ef12444f9be56dcca71c0610c",
+    "ssh.json": "3317fd592eea1d94d614ca6ab08bfe5e1c555b3ddbd450a89ac1700286736762",
+    "scenario_manifest.csv": "9e9539a6a5f511d437297d0fbb9a913942eb1f8a403d2abae5f6cca5ff130ea2",
+    "zeek_lab_metadata_v1.parquet": "2353433e1568c620d828115eee57ea5b30f4e23c892ffcd13a702b1904f76834"
+  },
+  "exported_parquet": {
+    "path": "D:\\Crypto\\DoAn\\topic04-agentic-tls-ssh-threat-detection\\data\\lab_metadata\\zeek_lab_metadata_v1.parquet",
+    "size_bytes": 481018,
+    "sha256": "2353433e1568c620d828115eee57ea5b30f4e23c892ffcd13a702b1904f76834"
+  }
+}
