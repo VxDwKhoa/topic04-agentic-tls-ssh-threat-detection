@@ -1,0 +1,1288 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at_utc": "2026-12-02T23:55:34Z",
+  "seed": 42,
+  "dataset": {
+    "path": "D:\\Crypto\\DoAn\\topic04-agentic-tls-ssh-threat-detection\\data\\lab_metadata\\zeek_lab_metadata_v1.parquet",
+    "total_rows": 2847,
+    "train_rows": 2072,
+    "val_rows": 402,
+    "test_rows": 373,
+    "split_strategy": "Stratified Campaign Temporal + src_host_token Holdout (0% src_host_token overlap)"
+  },
+  "source_kaggle_artifacts": {
+    "classifier": "D:\\Crypto\\DoAn\\Notebook\\Checkpoint\\week8b\\week8b_zeek_random_forest\\Checkpoint\\week8b\\zeek_rf_scores.parquet",
+    "anomaly": "D:\\Crypto\\DoAn\\Notebook\\Checkpoint\\week8b\\week8b_zeek_isolation_forest\\Checkpoint\\week8b\\zeek_iforest_scores.parquet",
+    "sequence": "D:\\Crypto\\DoAn\\Notebook\\Checkpoint\\week8b\\week8b_zeek_lstm\\Checkpoint\\week8b\\zeek_lstm_scores.parquet"
+  },
+  "saved_fusion_checkpoint": "D:\\Crypto\\DoAn\\Notebook\\Checkpoint\\week8b\\zeek_calibrated_fusion.joblib",
+  "headline_comparison": {
+    "l3_l4_only_fusion": {
+      "ROC-AUC": 0.977371,
+      "PR-AUC": 0.950174,
+      "F1": 0.92126,
+      "Precision": 0.879699,
+      "Recall": 0.966942,
+      "FPR": 0.063492,
+      "FPR_on_tls_cert_renewal": 0.0,
+      "n_tls_cert_renewal": 45,
+      "threshold": 0.58,
+      "tp": 117,
+      "fp": 16,
+      "tn": 236,
+      "fn": 4,
+      "per_attack_layer_recall": {
+        "L3/L4": 1.0,
+        "L3/L4|L5/L6": 0.916667,
+        "L5/L6": 1.0
+      },
+      "per_attack_label_recall": {
+        "aitm_fixture": 1.0,
+        "cert_identity_anomaly": 1.0,
+        "encrypted_beacon": 1.0,
+        "scan/dos_context": 1.0,
+        "ssh_bruteforce_behavior": 1.0,
+        "ssh_crypto_policy_violation": 1.0,
+        "ssh_new_path": 0.777778,
+        "tls_policy_violation": 1.0
+      }
+    },
+    "l5_l6_only_fusion": {
+      "ROC-AUC": 0.9827,
+      "PR-AUC": 0.969002,
+      "F1": 0.903226,
+      "Precision": 0.88189,
+      "Recall": 0.92562,
+      "FPR": 0.059524,
+      "FPR_on_tls_cert_renewal": 0.0,
+      "n_tls_cert_renewal": 45,
+      "threshold": 0.43,
+      "tp": 112,
+      "fp": 15,
+      "tn": 237,
+      "fn": 9,
+      "per_attack_layer_recall": {
+        "L3/L4": 1.0,
+        "L3/L4|L5/L6": 0.8125,
+        "L5/L6": 1.0
+      },
+      "per_attack_label_recall": {
+        "aitm_fixture": 1.0,
+        "cert_identity_anomaly": 1.0,
+        "encrypted_beacon": 0.8,
+        "scan/dos_context": 1.0,
+        "ssh_bruteforce_behavior": 0.866667,
+        "ssh_crypto_policy_violation": 1.0,
+        "ssh_new_path": 0.777778,
+        "tls_policy_violation": 1.0
+      }
+    },
+    "full_l3_l4_l5_l6_fusion": {
+      "ROC-AUC": 0.994818,
+      "PR-AUC": 0.99021,
+      "F1": 0.948617,
+      "Precision": 0.909091,
+      "Recall": 0.991736,
+      "FPR": 0.047619,
+      "FPR_on_tls_cert_renewal": 0.0,
+      "n_tls_cert_renewal": 45,
+      "threshold": 0.54,
+      "tp": 120,
+      "fp": 12,
+      "tn": 240,
+      "fn": 1,
+      "per_attack_layer_recall": {
+        "L3/L4": 1.0,
+        "L3/L4|L5/L6": 0.979167,
+        "L5/L6": 1.0
+      },
+      "per_attack_label_recall": {
+        "aitm_fixture": 1.0,
+        "cert_identity_anomaly": 1.0,
+        "encrypted_beacon": 1.0,
+        "scan/dos_context": 1.0,
+        "ssh_bruteforce_behavior": 1.0,
+        "ssh_crypto_policy_violation": 1.0,
+        "ssh_new_path": 0.944444,
+        "tls_policy_violation": 1.0
+      }
+    },
+    "delta_f1_full_vs_l34": 0.027357,
+    "delta_f1_full_vs_l56": 0.045391,
+    "delta_roc_full_vs_l34": 0.017447,
+    "delta_roc_full_vs_l56": 0.012118
+  },
+  "ablation_results": {
+    "l3_l4_only": {
+      "rule_thresholds": {
+        "session_rate_5m_p97": 3.2,
+        "prior_250ms_p98": 3.0,
+        "fanout_5m_p98": 2.0,
+        "bytes_ratio_p99": 1.197806527614591,
+        "duration_p99": 0.7855651092529293
+      },
+      "models": {
+        "rules": {
+          "val": {
+            "ROC-AUC": 0.47399,
+            "PR-AUC": 0.363032,
+            "F1": 0.200913,
+            "Precision": 0.252874,
+            "Recall": 0.166667,
+            "FPR": 0.240741,
+            "FPR_on_tls_cert_renewal": 0.333333,
+            "n_tls_cert_renewal": 51,
+            "threshold": 0.3,
+            "tp": 22,
+            "fp": 65,
+            "tn": 205,
+            "fn": 110,
+            "per_attack_layer_recall": {
+              "L3/L4": 0.0,
+              "L3/L4|L5/L6": 0.145833,
+              "L5/L6": 0.25
+            },
+            "per_attack_label_recall": {
+              "aitm_fixture": 0.333333,
+              "cert_identity_anomaly": 0.4,
+              "encrypted_beacon": 0.066667,
+              "scan/dos_context": 0.0,
+              "ssh_bruteforce_behavior": 0.4,
+              "ssh_crypto_policy_violation": 0.0,
+              "ssh_new_path": 0.0,
+              "tls_policy_violation": 0.2
+            }
+          },
+          "test": {
+            "ROC-AUC": 0.475256,
+            "PR-AUC": 0.359822,
+            "F1": 0.192893,
+            "Precision": 0.25,
+            "Recall": 0.157025,
+            "FPR": 0.22619,
+            "FPR_on_tls_cert_renewal": 0.333333,
+            "n_tls_cert_renewal": 45,
+            "threshold": 0.3,
+            "tp": 19,
+            "fp": 57,
+            "tn": 195,
+            "fn": 102,
+            "per_attack_layer_recall": {
+              "L3/L4": 0.0,
+              "L3/L4|L5/L6": 0.166667,
+              "L5/L6": 0.207547
+            },
+            "per_attack_label_recall": {
+              "aitm_fixture": 0.333333,
+              "cert_identity_anomaly": 0.0,
+              "encrypted_beacon": 0.266667,
+              "scan/dos_context": 0.0,
+              "ssh_bruteforce_behavior": 0.266667,
+              "ssh_crypto_policy_violation": 0.0,
+              "ssh_new_path": 0.0,
+              "tls_policy_violation": 0.4
+            }
+          }
+        },
+        "random_forest": {
+          "val": {
+            "ROC-AUC": 0.980696,
+            "PR-AUC": 0.951233,
+            "F1": 0.913858,
+            "Precision": 0.903704,
+            "Recall": 0.924242,
+            "FPR": 0.048148,
+            "FPR_on_tls_cert_renewal": 0.0,
+            "n_tls_cert_renewal": 51,
+            "threshold": 0.5,
+            "tp": 122,
+            "fp": 13,
+            "tn": 257,
+            "fn": 10,
+            "per_attack_layer_recall": {
+              "L3/L4": 0.916667,
+              "L3/L4|L5/L6": 0.895833,
+              "L5/L6": 0.95
+            },
+            "per_attack_label_recall": {
+              "aitm_fixture": 0.888889,
+              "cert_identity_anomaly": 1.0,
+              "encrypted_beacon": 1.0,
+              "scan/dos_context": 0.916667,
+              "ssh_bruteforce_behavior": 0.933333,
+              "ssh_crypto_policy_violation": 0.916667,
+              "ssh_new_path": 0.777778,
+              "tls_policy_violation": 1.0
+            }
+          },
+          "test": {
+            "ROC-AUC": 0.980716,
+            "PR-AUC": 0.954995,
+            "F1": 0.914286,
+            "Precision": 0.903226,
+            "Recall": 0.92562,
+            "FPR": 0.047619,
+            "FPR_on_tls_cert_renewal": 0.0,
+            "n_tls_cert_renewal": 45,
+            "threshold": 0.5,
+            "tp": 112,
+            "fp": 12,
+            "tn": 240,
+            "fn": 9,
+            "per_attack_layer_recall": {
+              "L3/L4": 0.9,
+              "L3/L4|L5/L6": 0.916667,
+              "L5/L6": 0.943396
+            },
+            "per_attack_label_recall": {
+              "aitm_fixture": 0.866667,
+              "cert_identity_anomaly": 1.0,
+              "encrypted_beacon": 1.0,
+              "scan/dos_context": 0.9,
+              "ssh_bruteforce_behavior": 0.866667,
+              "ssh_crypto_policy_violation": 0.875,
+              "ssh_new_path": 0.888889,
+              "tls_policy_violation": 1.0
+            }
+          }
+        },
+        "isolation_forest": {
+          "val": {
+            "ROC-AUC": 0.819753,
+            "PR-AUC": 0.644725,
+            "F1": 0.331429,
+            "Precision": 0.674419,
+            "Recall": 0.219697,
+            "FPR": 0.051852,
+            "FPR_on_tls_cert_renewal": 0.0,
+            "n_tls_cert_renewal": 51,
+            "threshold": 0.5,
+            "tp": 29,
+            "fp": 14,
+            "tn": 256,
+            "fn": 103,
+            "per_attack_layer_recall": {
+              "L3/L4": 0.583333,
+              "L3/L4|L5/L6": 0.0625,
+              "L5/L6": 0.2
+            },
+            "per_attack_label_recall": {
+              "aitm_fixture": 0.0,
+              "cert_identity_anomaly": 0.533333,
+              "encrypted_beacon": 0.2,
+              "scan/dos_context": 0.583333,
+              "ssh_bruteforce_behavior": 0.0,
+              "ssh_crypto_policy_violation": 0.0,
+              "ssh_new_path": 0.0,
+              "tls_policy_violation": 0.266667
+            }
+          },
+          "test": {
+            "ROC-AUC": 0.824446,
+            "PR-AUC": 0.668701,
+            "F1": 0.339623,
+            "Precision": 0.710526,
+            "Recall": 0.22314,
+            "FPR": 0.043651,
+            "FPR_on_tls_cert_renewal": 0.0,
+            "n_tls_cert_renewal": 45,
+            "threshold": 0.5,
+            "tp": 27,
+            "fp": 11,
+            "tn": 241,
+            "fn": 94,
+            "per_attack_layer_recall": {
+              "L3/L4": 0.7,
+              "L3/L4|L5/L6": 0.041667,
+              "L5/L6": 0.207547
+            },
+            "per_attack_label_recall": {
+              "aitm_fixture": 0.0,
+              "cert_identity_anomaly": 0.533333,
+              "encrypted_beacon": 0.133333,
+              "scan/dos_context": 0.7,
+              "ssh_bruteforce_behavior": 0.0,
+              "ssh_crypto_policy_violation": 0.0,
+              "ssh_new_path": 0.0,
+              "tls_policy_violation": 0.2
+            }
+          }
+        },
+        "lstm": {
+          "val": {
+            "ROC-AUC": 0.987233,
+            "PR-AUC": 0.972697,
+            "F1": 0.9319,
+            "Precision": 0.884354,
+            "Recall": 0.984848,
+            "FPR": 0.062963,
+            "FPR_on_tls_cert_renewal": 0.0,
+            "n_tls_cert_renewal": 51,
+            "threshold": 0.5,
+            "tp": 130,
+            "fp": 17,
+            "tn": 253,
+            "fn": 2,
+            "per_attack_layer_recall": {
+              "L3/L4": 1.0,
+              "L3/L4|L5/L6": 0.958333,
+              "L5/L6": 1.0
+            },
+            "per_attack_label_recall": {
+              "aitm_fixture": 1.0,
+              "cert_identity_anomaly": 1.0,
+              "encrypted_beacon": 1.0,
+              "scan/dos_context": 1.0,
+              "ssh_bruteforce_behavior": 1.0,
+              "ssh_crypto_policy_violation": 1.0,
+              "ssh_new_path": 0.888889,
+              "tls_policy_violation": 1.0
+            }
+          },
+          "test": {
+            "ROC-AUC": 0.977338,
+            "PR-AUC": 0.949785,
+            "F1": 0.92549,
+            "Precision": 0.880597,
+            "Recall": 0.975207,
+            "FPR": 0.063492,
+            "FPR_on_tls_cert_renewal": 0.0,
+            "n_tls_cert_renewal": 45,
+            "threshold": 0.5,
+            "tp": 118,
+            "fp": 16,
+            "tn": 236,
+            "fn": 3,
+            "per_attack_layer_recall": {
+              "L3/L4": 1.0,
+              "L3/L4|L5/L6": 0.9375,
+              "L5/L6": 1.0
+            },
+            "per_attack_label_recall": {
+              "aitm_fixture": 1.0,
+              "cert_identity_anomaly": 1.0,
+              "encrypted_beacon": 1.0,
+              "scan/dos_context": 1.0,
+              "ssh_bruteforce_behavior": 1.0,
+              "ssh_crypto_policy_violation": 1.0,
+              "ssh_new_path": 0.833333,
+              "tls_policy_violation": 1.0
+            }
+          }
+        },
+        "calibrated_fusion": {
+          "weights": {
+            "rule": 0.05000000000000001,
+            "classifier": 5.5511151231257815e-17,
+            "anomaly": 0.04999999999999999,
+            "sequence": 0.8999999999999999
+          },
+          "calibrated_threshold": 0.58,
+          "val": {
+            "ROC-AUC": 0.985774,
+            "PR-AUC": 0.971811,
+            "F1": 0.938628,
+            "Precision": 0.896552,
+            "Recall": 0.984848,
+            "FPR": 0.055556,
+            "FPR_on_tls_cert_renewal": 0.0,
+            "n_tls_cert_renewal": 51,
+            "threshold": 0.58,
+            "tp": 130,
+            "fp": 15,
+            "tn": 255,
+            "fn": 2,
+            "per_attack_layer_recall": {
+              "L3/L4": 1.0,
+              "L3/L4|L5/L6": 0.958333,
+              "L5/L6": 1.0
+            },
+            "per_attack_label_recall": {
+              "aitm_fixture": 1.0,
+              "cert_identity_anomaly": 1.0,
+              "encrypted_beacon": 1.0,
+              "scan/dos_context": 1.0,
+              "ssh_bruteforce_behavior": 1.0,
+              "ssh_crypto_policy_violation": 1.0,
+              "ssh_new_path": 0.888889,
+              "tls_policy_violation": 1.0
+            }
+          },
+          "test": {
+            "ROC-AUC": 0.977371,
+            "PR-AUC": 0.950174,
+            "F1": 0.92126,
+            "Precision": 0.879699,
+            "Recall": 0.966942,
+            "FPR": 0.063492,
+            "FPR_on_tls_cert_renewal": 0.0,
+            "n_tls_cert_renewal": 45,
+            "threshold": 0.58,
+            "tp": 117,
+            "fp": 16,
+            "tn": 236,
+            "fn": 4,
+            "per_attack_layer_recall": {
+              "L3/L4": 1.0,
+              "L3/L4|L5/L6": 0.916667,
+              "L5/L6": 1.0
+            },
+            "per_attack_label_recall": {
+              "aitm_fixture": 1.0,
+              "cert_identity_anomaly": 1.0,
+              "encrypted_beacon": 1.0,
+              "scan/dos_context": 1.0,
+              "ssh_bruteforce_behavior": 1.0,
+              "ssh_crypto_policy_violation": 1.0,
+              "ssh_new_path": 0.777778,
+              "tls_policy_violation": 1.0
+            }
+          }
+        }
+      }
+    },
+    "l5_l6_only": {
+      "rule_thresholds": {
+        "session_rate_5m_p97": 3.2,
+        "prior_250ms_p98": 3.0,
+        "fanout_5m_p98": 2.0,
+        "bytes_ratio_p99": 1.197806527614591,
+        "duration_p99": 0.7855651092529293
+      },
+      "models": {
+        "rules": {
+          "val": {
+            "ROC-AUC": 0.758993,
+            "PR-AUC": 0.641357,
+            "F1": 0.658915,
+            "Precision": 0.674603,
+            "Recall": 0.643939,
+            "FPR": 0.151852,
+            "FPR_on_tls_cert_renewal": 0.0,
+            "n_tls_cert_renewal": 51,
+            "threshold": 0.3,
+            "tp": 85,
+            "fp": 41,
+            "tn": 229,
+            "fn": 47,
+            "per_attack_layer_recall": {
+              "L3/L4": 0.0,
+              "L3/L4|L5/L6": 0.645833,
+              "L5/L6": 0.9
+            },
+            "per_attack_label_recall": {
+              "aitm_fixture": 1.0,
+              "cert_identity_anomaly": 1.0,
+              "encrypted_beacon": 0.533333,
+              "scan/dos_context": 0.0,
+              "ssh_bruteforce_behavior": 0.333333,
+              "ssh_crypto_policy_violation": 0.5,
+              "ssh_new_path": 1.0,
+              "tls_policy_violation": 1.0
+            }
+          },
+          "test": {
+            "ROC-AUC": 0.769317,
+            "PR-AUC": 0.644148,
+            "F1": 0.674897,
+            "Precision": 0.672131,
+            "Recall": 0.677686,
+            "FPR": 0.15873,
+            "FPR_on_tls_cert_renewal": 0.0,
+            "n_tls_cert_renewal": 45,
+            "threshold": 0.3,
+            "tp": 82,
+            "fp": 40,
+            "tn": 212,
+            "fn": 39,
+            "per_attack_layer_recall": {
+              "L3/L4": 0.0,
+              "L3/L4|L5/L6": 0.6875,
+              "L5/L6": 0.924528
+            },
+            "per_attack_label_recall": {
+              "aitm_fixture": 1.0,
+              "cert_identity_anomaly": 1.0,
+              "encrypted_beacon": 0.666667,
+              "scan/dos_context": 0.0,
+              "ssh_bruteforce_behavior": 0.333333,
+              "ssh_crypto_policy_violation": 0.5,
+              "ssh_new_path": 1.0,
+              "tls_policy_violation": 1.0
+            }
+          }
+        },
+        "random_forest": {
+          "val": {
+            "ROC-AUC": 0.975533,
+            "PR-AUC": 0.946835,
+            "F1": 0.871972,
+            "Precision": 0.802548,
+            "Recall": 0.954545,
+            "FPR": 0.114815,
+            "FPR_on_tls_cert_renewal": 0.0,
+            "n_tls_cert_renewal": 51,
+            "threshold": 0.5,
+            "tp": 126,
+            "fp": 31,
+            "tn": 239,
+            "fn": 6,
+            "per_attack_layer_recall": {
+              "L3/L4": 1.0,
+              "L3/L4|L5/L6": 0.916667,
+              "L5/L6": 0.966667
+            },
+            "per_attack_label_recall": {
+              "aitm_fixture": 1.0,
+              "cert_identity_anomaly": 1.0,
+              "encrypted_beacon": 1.0,
+              "scan/dos_context": 1.0,
+              "ssh_bruteforce_behavior": 1.0,
+              "ssh_crypto_policy_violation": 1.0,
+              "ssh_new_path": 0.777778,
+              "tls_policy_violation": 0.866667
+            }
+          },
+          "test": {
+            "ROC-AUC": 0.966286,
+            "PR-AUC": 0.928699,
+            "F1": 0.856061,
+            "Precision": 0.79021,
+            "Recall": 0.933884,
+            "FPR": 0.119048,
+            "FPR_on_tls_cert_renewal": 0.0,
+            "n_tls_cert_renewal": 45,
+            "threshold": 0.5,
+            "tp": 113,
+            "fp": 30,
+            "tn": 222,
+            "fn": 8,
+            "per_attack_layer_recall": {
+              "L3/L4": 1.0,
+              "L3/L4|L5/L6": 0.833333,
+              "L5/L6": 1.0
+            },
+            "per_attack_label_recall": {
+              "aitm_fixture": 1.0,
+              "cert_identity_anomaly": 1.0,
+              "encrypted_beacon": 0.866667,
+              "scan/dos_context": 1.0,
+              "ssh_bruteforce_behavior": 0.866667,
+              "ssh_crypto_policy_violation": 1.0,
+              "ssh_new_path": 0.777778,
+              "tls_policy_violation": 1.0
+            }
+          }
+        },
+        "isolation_forest": {
+          "val": {
+            "ROC-AUC": 0.789198,
+            "PR-AUC": 0.587943,
+            "F1": 0.359551,
+            "Precision": 0.695652,
+            "Recall": 0.242424,
+            "FPR": 0.051852,
+            "FPR_on_tls_cert_renewal": 0.0,
+            "n_tls_cert_renewal": 51,
+            "threshold": 0.5,
+            "tp": 32,
+            "fp": 14,
+            "tn": 256,
+            "fn": 100,
+            "per_attack_layer_recall": {
+              "L3/L4": 0.0,
+              "L3/L4|L5/L6": 0.458333,
+              "L5/L6": 0.166667
+            },
+            "per_attack_label_recall": {
+              "aitm_fixture": 0.0,
+              "cert_identity_anomaly": 0.266667,
+              "encrypted_beacon": 0.6,
+              "scan/dos_context": 0.0,
+              "ssh_bruteforce_behavior": 0.333333,
+              "ssh_crypto_policy_violation": 0.0,
+              "ssh_new_path": 0.444444,
+              "tls_policy_violation": 0.4
+            }
+          },
+          "test": {
+            "ROC-AUC": 0.784402,
+            "PR-AUC": 0.547266,
+            "F1": 0.339394,
+            "Precision": 0.636364,
+            "Recall": 0.231405,
+            "FPR": 0.063492,
+            "FPR_on_tls_cert_renewal": 0.0,
+            "n_tls_cert_renewal": 45,
+            "threshold": 0.5,
+            "tp": 28,
+            "fp": 16,
+            "tn": 236,
+            "fn": 93,
+            "per_attack_layer_recall": {
+              "L3/L4": 0.0,
+              "L3/L4|L5/L6": 0.416667,
+              "L5/L6": 0.150943
+            },
+            "per_attack_label_recall": {
+              "aitm_fixture": 0.0,
+              "cert_identity_anomaly": 0.0,
+              "encrypted_beacon": 0.533333,
+              "scan/dos_context": 0.0,
+              "ssh_bruteforce_behavior": 0.266667,
+              "ssh_crypto_policy_violation": 0.0,
+              "ssh_new_path": 0.444444,
+              "tls_policy_violation": 0.533333
+            }
+          }
+        },
+        "lstm": {
+          "val": {
+            "ROC-AUC": 0.993027,
+            "PR-AUC": 0.98531,
+            "F1": 0.936803,
+            "Precision": 0.919708,
+            "Recall": 0.954545,
+            "FPR": 0.040741,
+            "FPR_on_tls_cert_renewal": 0.0,
+            "n_tls_cert_renewal": 51,
+            "threshold": 0.5,
+            "tp": 126,
+            "fp": 11,
+            "tn": 259,
+            "fn": 6,
+            "per_attack_layer_recall": {
+              "L3/L4": 1.0,
+              "L3/L4|L5/L6": 0.895833,
+              "L5/L6": 0.983333
+            },
+            "per_attack_label_recall": {
+              "aitm_fixture": 1.0,
+              "cert_identity_anomaly": 1.0,
+              "encrypted_beacon": 0.933333,
+              "scan/dos_context": 1.0,
+              "ssh_bruteforce_behavior": 1.0,
+              "ssh_crypto_policy_violation": 1.0,
+              "ssh_new_path": 0.777778,
+              "tls_policy_violation": 0.933333
+            }
+          },
+          "test": {
+            "ROC-AUC": 0.983586,
+            "PR-AUC": 0.969176,
+            "F1": 0.898785,
+            "Precision": 0.880952,
+            "Recall": 0.917355,
+            "FPR": 0.059524,
+            "FPR_on_tls_cert_renewal": 0.0,
+            "n_tls_cert_renewal": 45,
+            "threshold": 0.5,
+            "tp": 111,
+            "fp": 15,
+            "tn": 237,
+            "fn": 10,
+            "per_attack_layer_recall": {
+              "L3/L4": 1.0,
+              "L3/L4|L5/L6": 0.791667,
+              "L5/L6": 1.0
+            },
+            "per_attack_label_recall": {
+              "aitm_fixture": 1.0,
+              "cert_identity_anomaly": 1.0,
+              "encrypted_beacon": 0.733333,
+              "scan/dos_context": 1.0,
+              "ssh_bruteforce_behavior": 0.866667,
+              "ssh_crypto_policy_violation": 1.0,
+              "ssh_new_path": 0.777778,
+              "tls_policy_violation": 1.0
+            }
+          }
+        },
+        "calibrated_fusion": {
+          "weights": {
+            "rule": 0.050000000000000024,
+            "classifier": 0.0,
+            "anomaly": 0.05000000000000003,
+            "sequence": 0.9
+          },
+          "calibrated_threshold": 0.43,
+          "val": {
+            "ROC-AUC": 0.992943,
+            "PR-AUC": 0.985085,
+            "F1": 0.944649,
+            "Precision": 0.920863,
+            "Recall": 0.969697,
+            "FPR": 0.040741,
+            "FPR_on_tls_cert_renewal": 0.0,
+            "n_tls_cert_renewal": 51,
+            "threshold": 0.43,
+            "tp": 128,
+            "fp": 11,
+            "tn": 259,
+            "fn": 4,
+            "per_attack_layer_recall": {
+              "L3/L4": 1.0,
+              "L3/L4|L5/L6": 0.916667,
+              "L5/L6": 1.0
+            },
+            "per_attack_label_recall": {
+              "aitm_fixture": 1.0,
+              "cert_identity_anomaly": 1.0,
+              "encrypted_beacon": 1.0,
+              "scan/dos_context": 1.0,
+              "ssh_bruteforce_behavior": 1.0,
+              "ssh_crypto_policy_violation": 1.0,
+              "ssh_new_path": 0.777778,
+              "tls_policy_violation": 1.0
+            }
+          },
+          "test": {
+            "ROC-AUC": 0.9827,
+            "PR-AUC": 0.969002,
+            "F1": 0.903226,
+            "Precision": 0.88189,
+            "Recall": 0.92562,
+            "FPR": 0.059524,
+            "FPR_on_tls_cert_renewal": 0.0,
+            "n_tls_cert_renewal": 45,
+            "threshold": 0.43,
+            "tp": 112,
+            "fp": 15,
+            "tn": 237,
+            "fn": 9,
+            "per_attack_layer_recall": {
+              "L3/L4": 1.0,
+              "L3/L4|L5/L6": 0.8125,
+              "L5/L6": 1.0
+            },
+            "per_attack_label_recall": {
+              "aitm_fixture": 1.0,
+              "cert_identity_anomaly": 1.0,
+              "encrypted_beacon": 0.8,
+              "scan/dos_context": 1.0,
+              "ssh_bruteforce_behavior": 0.866667,
+              "ssh_crypto_policy_violation": 1.0,
+              "ssh_new_path": 0.777778,
+              "tls_policy_violation": 1.0
+            }
+          }
+        }
+      }
+    },
+    "full_l3_l4_l5_l6": {
+      "rule_thresholds": {
+        "session_rate_5m_p97": 3.2,
+        "prior_250ms_p98": 3.0,
+        "fanout_5m_p98": 2.0,
+        "bytes_ratio_p99": 1.197806527614591,
+        "duration_p99": 0.7855651092529293
+      },
+      "models": {
+        "rules": {
+          "val": {
+            "ROC-AUC": 0.691835,
+            "PR-AUC": 0.607621,
+            "F1": 0.555556,
+            "Precision": 0.637255,
+            "Recall": 0.492424,
+            "FPR": 0.137037,
+            "FPR_on_tls_cert_renewal": 0.0,
+            "n_tls_cert_renewal": 51,
+            "threshold": 0.58,
+            "tp": 65,
+            "fp": 37,
+            "tn": 233,
+            "fn": 67,
+            "per_attack_layer_recall": {
+              "L3/L4": 0.0,
+              "L3/L4|L5/L6": 0.479167,
+              "L5/L6": 0.7
+            },
+            "per_attack_label_recall": {
+              "aitm_fixture": 1.0,
+              "cert_identity_anomaly": 1.0,
+              "encrypted_beacon": 0.0,
+              "scan/dos_context": 0.0,
+              "ssh_bruteforce_behavior": 0.333333,
+              "ssh_crypto_policy_violation": 0.5,
+              "ssh_new_path": 1.0,
+              "tls_policy_violation": 0.2
+            }
+          },
+          "test": {
+            "ROC-AUC": 0.712892,
+            "PR-AUC": 0.615853,
+            "F1": 0.591928,
+            "Precision": 0.647059,
+            "Recall": 0.545455,
+            "FPR": 0.142857,
+            "FPR_on_tls_cert_renewal": 0.0,
+            "n_tls_cert_renewal": 45,
+            "threshold": 0.58,
+            "tp": 66,
+            "fp": 36,
+            "tn": 216,
+            "fn": 55,
+            "per_attack_layer_recall": {
+              "L3/L4": 0.0,
+              "L3/L4|L5/L6": 0.541667,
+              "L5/L6": 0.754717
+            },
+            "per_attack_label_recall": {
+              "aitm_fixture": 1.0,
+              "cert_identity_anomaly": 1.0,
+              "encrypted_beacon": 0.2,
+              "scan/dos_context": 0.0,
+              "ssh_bruteforce_behavior": 0.333333,
+              "ssh_crypto_policy_violation": 0.5,
+              "ssh_new_path": 1.0,
+              "tls_policy_violation": 0.4
+            }
+          }
+        },
+        "random_forest": {
+          "val": {
+            "ROC-AUC": 0.992144,
+            "PR-AUC": 0.982854,
+            "F1": 0.952381,
+            "Precision": 0.921986,
+            "Recall": 0.984848,
+            "FPR": 0.040741,
+            "FPR_on_tls_cert_renewal": 0.0,
+            "n_tls_cert_renewal": 51,
+            "threshold": 0.5,
+            "tp": 130,
+            "fp": 11,
+            "tn": 259,
+            "fn": 2,
+            "per_attack_layer_recall": {
+              "L3/L4": 1.0,
+              "L3/L4|L5/L6": 0.958333,
+              "L5/L6": 1.0
+            },
+            "per_attack_label_recall": {
+              "aitm_fixture": 1.0,
+              "cert_identity_anomaly": 1.0,
+              "encrypted_beacon": 1.0,
+              "scan/dos_context": 1.0,
+              "ssh_bruteforce_behavior": 1.0,
+              "ssh_crypto_policy_violation": 1.0,
+              "ssh_new_path": 0.888889,
+              "tls_policy_violation": 1.0
+            }
+          },
+          "test": {
+            "ROC-AUC": 0.988062,
+            "PR-AUC": 0.97379,
+            "F1": 0.939759,
+            "Precision": 0.914062,
+            "Recall": 0.966942,
+            "FPR": 0.043651,
+            "FPR_on_tls_cert_renewal": 0.0,
+            "n_tls_cert_renewal": 45,
+            "threshold": 0.5,
+            "tp": 117,
+            "fp": 11,
+            "tn": 241,
+            "fn": 4,
+            "per_attack_layer_recall": {
+              "L3/L4": 1.0,
+              "L3/L4|L5/L6": 0.916667,
+              "L5/L6": 1.0
+            },
+            "per_attack_label_recall": {
+              "aitm_fixture": 1.0,
+              "cert_identity_anomaly": 1.0,
+              "encrypted_beacon": 1.0,
+              "scan/dos_context": 1.0,
+              "ssh_bruteforce_behavior": 0.866667,
+              "ssh_crypto_policy_violation": 1.0,
+              "ssh_new_path": 0.888889,
+              "tls_policy_violation": 1.0
+            }
+          }
+        },
+        "isolation_forest": {
+          "val": {
+            "ROC-AUC": 0.823751,
+            "PR-AUC": 0.642692,
+            "F1": 0.350282,
+            "Precision": 0.688889,
+            "Recall": 0.234848,
+            "FPR": 0.051852,
+            "FPR_on_tls_cert_renewal": 0.0,
+            "n_tls_cert_renewal": 51,
+            "threshold": 0.5,
+            "tp": 31,
+            "fp": 14,
+            "tn": 256,
+            "fn": 101,
+            "per_attack_layer_recall": {
+              "L3/L4": 0.166667,
+              "L3/L4|L5/L6": 0.25,
+              "L5/L6": 0.25
+            },
+            "per_attack_label_recall": {
+              "aitm_fixture": 0.0,
+              "cert_identity_anomaly": 0.666667,
+              "encrypted_beacon": 0.4,
+              "scan/dos_context": 0.166667,
+              "ssh_bruteforce_behavior": 0.266667,
+              "ssh_crypto_policy_violation": 0.0,
+              "ssh_new_path": 0.111111,
+              "tls_policy_violation": 0.333333
+            }
+          },
+          "test": {
+            "ROC-AUC": 0.829988,
+            "PR-AUC": 0.636982,
+            "F1": 0.283951,
+            "Precision": 0.560976,
+            "Recall": 0.190083,
+            "FPR": 0.071429,
+            "FPR_on_tls_cert_renewal": 0.0,
+            "n_tls_cert_renewal": 45,
+            "threshold": 0.5,
+            "tp": 23,
+            "fp": 18,
+            "tn": 234,
+            "fn": 98,
+            "per_attack_layer_recall": {
+              "L3/L4": 0.2,
+              "L3/L4|L5/L6": 0.166667,
+              "L5/L6": 0.207547
+            },
+            "per_attack_label_recall": {
+              "aitm_fixture": 0.0,
+              "cert_identity_anomaly": 0.533333,
+              "encrypted_beacon": 0.2,
+              "scan/dos_context": 0.2,
+              "ssh_bruteforce_behavior": 0.133333,
+              "ssh_crypto_policy_violation": 0.0,
+              "ssh_new_path": 0.166667,
+              "tls_policy_violation": 0.2
+            }
+          }
+        },
+        "lstm": {
+          "val": {
+            "ROC-AUC": 0.998064,
+            "PR-AUC": 0.996061,
+            "F1": 0.959707,
+            "Precision": 0.929078,
+            "Recall": 0.992424,
+            "FPR": 0.037037,
+            "FPR_on_tls_cert_renewal": 0.0,
+            "n_tls_cert_renewal": 51,
+            "threshold": 0.5,
+            "tp": 131,
+            "fp": 10,
+            "tn": 260,
+            "fn": 1,
+            "per_attack_layer_recall": {
+              "L3/L4": 1.0,
+              "L3/L4|L5/L6": 0.979167,
+              "L5/L6": 1.0
+            },
+            "per_attack_label_recall": {
+              "aitm_fixture": 1.0,
+              "cert_identity_anomaly": 1.0,
+              "encrypted_beacon": 1.0,
+              "scan/dos_context": 1.0,
+              "ssh_bruteforce_behavior": 1.0,
+              "ssh_crypto_policy_violation": 1.0,
+              "ssh_new_path": 0.944444,
+              "tls_policy_violation": 1.0
+            }
+          },
+          "test": {
+            "ROC-AUC": 0.994687,
+            "PR-AUC": 0.989116,
+            "F1": 0.941176,
+            "Precision": 0.895522,
+            "Recall": 0.991736,
+            "FPR": 0.055556,
+            "FPR_on_tls_cert_renewal": 0.0,
+            "n_tls_cert_renewal": 45,
+            "threshold": 0.5,
+            "tp": 120,
+            "fp": 14,
+            "tn": 238,
+            "fn": 1,
+            "per_attack_layer_recall": {
+              "L3/L4": 1.0,
+              "L3/L4|L5/L6": 0.979167,
+              "L5/L6": 1.0
+            },
+            "per_attack_label_recall": {
+              "aitm_fixture": 1.0,
+              "cert_identity_anomaly": 1.0,
+              "encrypted_beacon": 1.0,
+              "scan/dos_context": 1.0,
+              "ssh_bruteforce_behavior": 1.0,
+              "ssh_crypto_policy_violation": 1.0,
+              "ssh_new_path": 0.944444,
+              "tls_policy_violation": 1.0
+            }
+          }
+        },
+        "calibrated_fusion": {
+          "weights": {
+            "rule": 0.04999999999999998,
+            "classifier": 0.0,
+            "anomaly": 0.04999999999999998,
+            "sequence": 0.8999999999999999
+          },
+          "calibrated_threshold": 0.54,
+          "val": {
+            "ROC-AUC": 0.998176,
+            "PR-AUC": 0.996314,
+            "F1": 0.96679,
+            "Precision": 0.942446,
+            "Recall": 0.992424,
+            "FPR": 0.02963,
+            "FPR_on_tls_cert_renewal": 0.0,
+            "n_tls_cert_renewal": 51,
+            "threshold": 0.54,
+            "tp": 131,
+            "fp": 8,
+            "tn": 262,
+            "fn": 1,
+            "per_attack_layer_recall": {
+              "L3/L4": 1.0,
+              "L3/L4|L5/L6": 0.979167,
+              "L5/L6": 1.0
+            },
+            "per_attack_label_recall": {
+              "aitm_fixture": 1.0,
+              "cert_identity_anomaly": 1.0,
+              "encrypted_beacon": 1.0,
+              "scan/dos_context": 1.0,
+              "ssh_bruteforce_behavior": 1.0,
+              "ssh_crypto_policy_violation": 1.0,
+              "ssh_new_path": 0.944444,
+              "tls_policy_violation": 1.0
+            }
+          },
+          "test": {
+            "ROC-AUC": 0.994818,
+            "PR-AUC": 0.99021,
+            "F1": 0.948617,
+            "Precision": 0.909091,
+            "Recall": 0.991736,
+            "FPR": 0.047619,
+            "FPR_on_tls_cert_renewal": 0.0,
+            "n_tls_cert_renewal": 45,
+            "threshold": 0.54,
+            "tp": 120,
+            "fp": 12,
+            "tn": 240,
+            "fn": 1,
+            "per_attack_layer_recall": {
+              "L3/L4": 1.0,
+              "L3/L4|L5/L6": 0.979167,
+              "L5/L6": 1.0
+            },
+            "per_attack_label_recall": {
+              "aitm_fixture": 1.0,
+              "cert_identity_anomaly": 1.0,
+              "encrypted_beacon": 1.0,
+              "scan/dos_context": 1.0,
+              "ssh_bruteforce_behavior": 1.0,
+              "ssh_crypto_policy_violation": 1.0,
+              "ssh_new_path": 0.944444,
+              "tls_policy_violation": 1.0
+            }
+          }
+        }
+      }
+    }
+  },
+  "fingerprint_and_metadata_robustness": {
+    "cr02_tls_cert_renewal_fpr_full_fusion": 0.0,
+    "cr05_fingerprint_only_escalation_blocked": true,
+    "cr03_ech_neutral_policy_enforced": true,
+    "perturbation_experiments": {
+      "baseline_full": {
+        "description": "Unperturbed full L3/L4 + L5/L6 Test split",
+        "masked_column_count": 0,
+        "fusion_test": {
+          "ROC-AUC": 0.994818,
+          "PR-AUC": 0.99021,
+          "F1": 0.948617,
+          "Precision": 0.909091,
+          "Recall": 0.991736,
+          "FPR": 0.047619,
+          "FPR_on_tls_cert_renewal": 0.0,
+          "n_tls_cert_renewal": 45,
+          "threshold": 0.54,
+          "tp": 120,
+          "fp": 12,
+          "tn": 240,
+          "fn": 1,
+          "per_attack_layer_recall": {
+            "L3/L4": 1.0,
+            "L3/L4|L5/L6": 0.979167,
+            "L5/L6": 1.0
+          },
+          "per_attack_label_recall": {
+            "aitm_fixture": 1.0,
+            "cert_identity_anomaly": 1.0,
+            "encrypted_beacon": 1.0,
+            "scan/dos_context": 1.0,
+            "ssh_bruteforce_behavior": 1.0,
+            "ssh_crypto_policy_violation": 1.0,
+            "ssh_new_path": 0.944444,
+            "tls_policy_violation": 1.0
+          }
+        },
+        "rf_test_roc_auc": 0.988062,
+        "lstm_test_roc_auc": 0.994687
+      },
+      "tls_ech_masked": {
+        "description": "Simulated TLS 1.3/ECH reduction (mask TLS version/cipher/curve/resumption)",
+        "masked_column_count": 7,
+        "fusion_test": {
+          "ROC-AUC": 0.987046,
+          "PR-AUC": 0.975943,
+          "F1": 0.880597,
+          "Precision": 0.802721,
+          "Recall": 0.975207,
+          "FPR": 0.115079,
+          "FPR_on_tls_cert_renewal": 0.0,
+          "n_tls_cert_renewal": 45,
+          "threshold": 0.54,
+          "tp": 118,
+          "fp": 29,
+          "tn": 223,
+          "fn": 3,
+          "per_attack_layer_recall": {
+            "L3/L4": 1.0,
+            "L3/L4|L5/L6": 0.9375,
+            "L5/L6": 1.0
+          },
+          "per_attack_label_recall": {
+            "aitm_fixture": 1.0,
+            "cert_identity_anomaly": 1.0,
+            "encrypted_beacon": 0.866667,
+            "scan/dos_context": 1.0,
+            "ssh_bruteforce_behavior": 1.0,
+            "ssh_crypto_policy_violation": 1.0,
+            "ssh_new_path": 0.944444,
+            "tls_policy_violation": 1.0
+          }
+        },
+        "rf_test_roc_auc": 0.981405,
+        "lstm_test_roc_auc": 0.986128
+      },
+      "x509_cert_masked": {
+        "description": "Mask all X.509 certificate metadata fields",
+        "masked_column_count": 8,
+        "fusion_test": {
+          "ROC-AUC": 0.911747,
+          "PR-AUC": 0.872919,
+          "F1": 0.803493,
+          "Precision": 0.851852,
+          "Recall": 0.760331,
+          "FPR": 0.063492,
+          "FPR_on_tls_cert_renewal": 0.0,
+          "n_tls_cert_renewal": 45,
+          "threshold": 0.54,
+          "tp": 92,
+          "fp": 16,
+          "tn": 236,
+          "fn": 29,
+          "per_attack_layer_recall": {
+            "L3/L4": 1.0,
+            "L3/L4|L5/L6": 0.916667,
+            "L5/L6": 0.528302
+          },
+          "per_attack_label_recall": {
+            "aitm_fixture": 0.0,
+            "cert_identity_anomaly": 0.733333,
+            "encrypted_beacon": 0.8,
+            "scan/dos_context": 1.0,
+            "ssh_bruteforce_behavior": 1.0,
+            "ssh_crypto_policy_violation": 1.0,
+            "ssh_new_path": 0.944444,
+            "tls_policy_violation": 0.6
+          }
+        },
+        "rf_test_roc_auc": 0.981405,
+        "lstm_test_roc_auc": 0.938869
+      },
+      "ssh_algo_masked": {
+        "description": "Mask SSH KEX/cipher/MAC/host-key algorithm fields (CR-04/CR-05)",
+        "masked_column_count": 8,
+        "fusion_test": {
+          "ROC-AUC": 0.982028,
+          "PR-AUC": 0.957036,
+          "F1": 0.885609,
+          "Precision": 0.8,
+          "Recall": 0.991736,
+          "FPR": 0.119048,
+          "FPR_on_tls_cert_renewal": 0.0,
+          "n_tls_cert_renewal": 45,
+          "threshold": 0.54,
+          "tp": 120,
+          "fp": 30,
+          "tn": 222,
+          "fn": 1,
+          "per_attack_layer_recall": {
+            "L3/L4": 1.0,
+            "L3/L4|L5/L6": 0.979167,
+            "L5/L6": 1.0
+          },
+          "per_attack_label_recall": {
+            "aitm_fixture": 1.0,
+            "cert_identity_anomaly": 1.0,
+            "encrypted_beacon": 1.0,
+            "scan/dos_context": 1.0,
+            "ssh_bruteforce_behavior": 1.0,
+            "ssh_crypto_policy_violation": 1.0,
+            "ssh_new_path": 0.944444,
+            "tls_policy_violation": 1.0
+          }
+        },
+        "rf_test_roc_auc": 0.980847,
+        "lstm_test_roc_auc": 0.985275
+      },
+      "all_l5_l6_masked": {
+        "description": "Mask ALL L5/L6 metadata (worst-case fallback to L3/L4)",
+        "masked_column_count": 25,
+        "fusion_test": {
+          "ROC-AUC": 0.901679,
+          "PR-AUC": 0.777949,
+          "F1": 0.774436,
+          "Precision": 0.710345,
+          "Recall": 0.85124,
+          "FPR": 0.166667,
+          "FPR_on_tls_cert_renewal": 0.0,
+          "n_tls_cert_renewal": 45,
+          "threshold": 0.54,
+          "tp": 103,
+          "fp": 42,
+          "tn": 210,
+          "fn": 18,
+          "per_attack_layer_recall": {
+            "L3/L4": 1.0,
+            "L3/L4|L5/L6": 0.9375,
+            "L5/L6": 0.716981
+          },
+          "per_attack_label_recall": {
+            "aitm_fixture": 0.333333,
+            "cert_identity_anomaly": 0.8,
+            "encrypted_beacon": 1.0,
+            "scan/dos_context": 1.0,
+            "ssh_bruteforce_behavior": 1.0,
+            "ssh_crypto_policy_violation": 1.0,
+            "ssh_new_path": 0.833333,
+            "tls_policy_violation": 0.866667
+          }
+        },
+        "rf_test_roc_auc": 0.906959,
+        "lstm_test_roc_auc": 0.908763
+      }
+    }
+  }
+}
