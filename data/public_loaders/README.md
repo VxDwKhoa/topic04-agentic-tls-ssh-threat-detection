@@ -2,6 +2,18 @@
 
 Tài liệu này mô tả quy trình **Tiền xử lý (Preprocessing)**, **Ẩn danh & Loại bỏ Layer-7 (Privacy Normalizer & L7-Exclusion)**, và **Chiến lược Chia tập Dữ liệu Đa mô hình (Multi-Model Split Strategy)** cho bộ dữ liệu công khai **`NF-UQ-NIDS-v2`** trong đề tài **Topic 04 (NT219 / NT2205)**.
 
+## Nguồn và điều kiện sử dụng
+
+[NF-UQ-NIDS-v2, University of Queensland, 2023](https://doi.org/10.48610/631a24a). [Hồ sơ quyền sử dụng](https://researchdata.edu.au/nf-uq-nids-v2/3370545) cho phép nghiên cứu học thuật có trích dẫn. Mục đích thương mại cần thỏa thuận với tác giả. Không mặc định có quyền phát hành lại dữ liệu. Trích dẫn M. Sarhan, S. Layeghy và M. Portmann, [Towards a Standard Feature Set for Network Intrusion Detection System Datasets](https://doi.org/10.1007/s11036-021-01843-0).
+
+```bash
+python data/public_loaders/preprocess_and_split_nfuq.py /path/to/NF-UQ-NIDS-v2.csv --output build/nfuq
+python -m src.evaluation.release_audit --external build/nfuq > build/audit_full.json
+python -m src.evaluation.nfuq_holdout
+```
+
+Chạy từ gốc repo với thư mục đích mới. Bộ lọc bỏ L7_PROTO, DNS và FTP ngay lúc đọc CSV. Khóa HMAC mặc định ngẫu nhiên theo tiến trình. Để tái lập token và lựa chọn host holdout, cấp cùng khóa ngẫu nhiên tối thiểu 32 byte qua biến môi trường TOPIC04_HMAC_KEY từ kho bí mật của lab. Không lưu khóa vào repo. Mẫu cũ trong Git được tạo bằng khóa demo trước đây đã công khai, chỉ dùng cho dữ liệu công khai. Số lượng từng split có thể khác giữa các khóa. Kiểm tra full bên dưới áp dụng cho bản tái tạo riêng. Bản Drive lịch sử chưa được kiểm chứng.
+
 ---
 
 ## 🔗 1. Đường dẫn Tải Bộ Dữ liệu Đã Tiền xử lý & Chia tập (Google Drive)

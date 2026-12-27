@@ -1,5 +1,5 @@
 redef LogAscii::use_json = T;
-redef SSL::ssl_ports += { 8443/tcp };
+redef SSL::ssl_ports += { 8443/tcp, 18443/tcp };
 redef SSH::ports += { 2222/tcp };
 
 event zeek_init() &priority=-100
@@ -8,7 +8,7 @@ event zeek_init() &priority=-100
         [Conn::LOG] = set("ts", "uid", "id.orig_h", "id.resp_h",
                           "id.resp_p", "proto", "duration", "orig_bytes",
                           "resp_bytes", "orig_pkts", "resp_pkts", "conn_state"),
-        [SSL::LOG] = set("ts", "uid", "version", "cipher", "established",
+        [SSL::LOG] = set("ts", "uid", "version", "cipher", "curve", "established",
                          "resumed", "cert_chain_fps"),
         [SSH::LOG] = set("ts", "uid", "version", "kex_alg",
                          "cipher_alg", "mac_alg", "host_key_alg"),

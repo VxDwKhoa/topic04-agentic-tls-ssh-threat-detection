@@ -1,0 +1,1397 @@
+{
+  "before": [
+    "C6bfpt1KKfL9zQ7SQi",
+    "C6uTU2ydUCjFAgUi4",
+    "COieBeqtqL0UWL9Kd",
+    "CejZYE1gjMEH7uSeil",
+    "CxcYyF19ms2vZYuaIb"
+  ],
+  "after": [
+    "C4cSJL5lJntGHDdMi",
+    "CN1lKa4uif36xBFPV6",
+    "Cp2b8K2oj05GmgINUf",
+    "CwCVFK2oKi3DNrgL4",
+    "CFDTkH2EAG5AFcBPMh"
+  ],
+  "last_before": 1795782469.353588,
+  "first_after": 1795782469.357894,
+  "investigation": {
+    "incident_id": "inc_6e02014ed9e33a09",
+    "triage_summary": {
+      "incident_id": "inc_6e02014ed9e33a09",
+      "primary_host_token": "h_a1242de2501f56fb9013550ab578a83c",
+      "target_host_tokens": [
+        "h_bb56eb12676a869073f0f19fe724f71b"
+      ],
+      "window_id": 134,
+      "session_ids": [
+        "C6bfpt1KKfL9zQ7SQi",
+        "C6uTU2ydUCjFAgUi4",
+        "COieBeqtqL0UWL9Kd",
+        "CejZYE1gjMEH7uSeil",
+        "CxcYyF19ms2vZYuaIb"
+      ],
+      "event_ids": [
+        "evt_C6bfpt1KKfL9zQ7SQi",
+        "evt_C6uTU2ydUCjFAgUi4",
+        "evt_COieBeqtqL0UWL9Kd",
+        "evt_CejZYE1gjMEH7uSeil",
+        "evt_CxcYyF19ms2vZYuaIb"
+      ],
+      "total_flow_count": 5,
+      "alerted_flow_count": 4,
+      "max_s_total": 0.8138886235896526,
+      "mean_s_total": 0.7123273192341377,
+      "dominant_signal": "classifier",
+      "component_scores_max": {
+        "rule": 0.58,
+        "classifier": 0.8723607794870658,
+        "anomaly": 0.0,
+        "sequence": 0.0
+      },
+      "weighted_contributions_max": {
+        "rule": 0.11599999999999999,
+        "classifier": 0.6978886235896526,
+        "anomaly": 0.0,
+        "sequence": 0.0
+      },
+      "active_reason_codes": [
+        "RULE_CR01_TLS12_RSA_POLICY_DEVIATION",
+        "RULE_L4_LOW_JITTER_PERIODIC_TIMING"
+      ],
+      "correlation_keys": [
+        "src_host_window:h_a1242de2501f56fb9013550ab578a83c:134",
+        "shared_cert_spki:spki_635593a13e866f16a7c7e41a"
+      ],
+      "detector_versions": {
+        "rule": "ZeekRulesBaseline-v2",
+        "classifier": "release-rf-v1",
+        "fusion": "release-v1"
+      }
+    },
+    "enrichment": {
+      "read_only": true,
+      "no_raw_l7_accessed": true,
+      "dataset_mode": "zeek_l5_l6_enriched",
+      "l5_l6_availability": {
+        "available": true,
+        "fields_present": [
+          "cert_spki_token",
+          "cert_status",
+          "cert_validity_days",
+          "fanout_5m",
+          "new_edge_score",
+          "security_proto",
+          "session_rate_5m",
+          "tls_cipher_class",
+          "tls_version"
+        ],
+        "missing_fields": [
+          "cert_issuer_class",
+          "ja4",
+          "ja3_optional",
+          "hassh",
+          "ech_observed",
+          "ssh_kex_class",
+          "ssh_cipher_class",
+          "ssh_mac_class",
+          "baseline_fp_prevalence"
+        ],
+        "ech_observed_any": false,
+        "tls_versions": [
+          "TLSv12",
+          "TLSv13"
+        ],
+        "cert_statuses": [
+          "valid"
+        ],
+        "cert_spki_tokens": [
+          "spki_635593a13e866f16a7c7e41a"
+        ],
+        "ja4_fingerprints": [],
+        "hassh_fingerprints": [],
+        "ssh_kex_classes": []
+      },
+      "crypto_policy_checks": {
+        "CR-01_deprecated_tls": false,
+        "CR-02_cert_trust_anomaly": false,
+        "CR-03_ech_observed_neutral": false,
+        "CR-04_weak_ssh_kex": false,
+        "CR-05_fingerprint_present": false,
+        "CR-05_fingerprint_novel": false
+      },
+      "behavioral_context": {
+        "unique_dst_hosts": 1,
+        "unique_dst_ports": 1,
+        "dst_ports": [
+          18443
+        ],
+        "tls_flow_count": 5,
+        "established_tls_flow_count": 5,
+        "ssh_flow_count": 0,
+        "established_ssh_flow_count": 0,
+        "ssh_attempt_flow_count": 0,
+        "ssh_unique_dst_hosts": 0,
+        "established_ssh_unique_dst_hosts": 0,
+        "median_duration_ms": 3.0,
+        "median_ssh_duration_ms": 0.0,
+        "median_ssh_attempt_duration_ms": 0.0,
+        "max_in_pkts": 8,
+        "max_bytes_ratio": 0.19630642235279083,
+        "max_pkts_ratio": 1.2857142686843872,
+        "max_retransmits": 0,
+        "max_session_rate_5m": 1.8,
+        "max_fanout_5m": 1.0,
+        "max_new_edge_score": 0.0,
+        "min_baseline_fp_prevalence": null,
+        "syn_only_flow_count": 0,
+        "low_response_flow_ratio": 0.0,
+        "has_host_sequence_context": false
+      },
+      "source_versions": {
+        "crypto_policy_profile": "NIST-SP-800-52r2 / RFC-9846 / RFC-9849 / RFC-9142",
+        "schema_allowlist": "1.0.0"
+      }
+    },
+    "hypotheses": [
+      {
+        "hypothesis_id": "hyp_encrypted_c2_channel",
+        "title": "Encrypted Command-and-Control Channel (T1573)",
+        "category": "threat",
+        "plausibility": "low",
+        "supporting_checks": [
+          {
+            "check_name": "multi_flow_tls_behavioral_corroboration",
+            "direction": "supporting",
+            "passed": false,
+            "detail": "Requires repeated established bidirectional TLS sessions with LSTM sequence or classifier+anomaly corroboration above threshold.",
+            "observed_value": {
+              "tls_flow_count": 5,
+              "established_tls_flow_count": 5,
+              "sequence_max": 0.0
+            }
+          }
+        ],
+        "disconfirming_checks": [
+          {
+            "check_name": "benign_tls_ech_or_syn_probe_check",
+            "direction": "disconfirming",
+            "passed": true,
+            "detail": "Tests whether traffic consists of unanswered SYN-only probes on port 443, benign HTTPS/TLS 1.3, or RFC 9849 ECH privacy traffic without established C2 sessions.",
+            "observed_value": {
+              "established_tls_flow_count": 5,
+              "syn_only_flow_count": 0,
+              "ech_observed": false,
+              "max_s_total": 0.8138886235896526
+            }
+          }
+        ],
+        "outcome": "refuted",
+        "summary": "Guards against mechanical T1573 mapping on SYN-only port-443 probes or benign TLS/ECH flows."
+      },
+      {
+        "hypothesis_id": "hyp_l4_scan_or_dos",
+        "title": "L3/L4 Service Discovery or Denial-of-Service Burst (T1046 / T1498)",
+        "category": "threat",
+        "plausibility": "low",
+        "supporting_checks": [
+          {
+            "check_name": "l4_scan_or_flood_signature",
+            "direction": "supporting",
+            "passed": false,
+            "detail": "Checks SYN scan/flood, high retransmission, throughput burst, or multi-port probe.",
+            "observed_value": {
+              "active_rules": [
+                "RULE_CR01_TLS12_RSA_POLICY_DEVIATION",
+                "RULE_L4_LOW_JITTER_PERIODIC_TIMING"
+              ],
+              "unique_dst_ports": 1
+            }
+          }
+        ],
+        "disconfirming_checks": [
+          {
+            "check_name": "missing_l4_volumetric_or_scan_signature",
+            "direction": "disconfirming",
+            "passed": true,
+            "detail": "High ML score without L4 scan/flood observables cannot be claimed as T1046/T1498.",
+            "observed_value": {
+              "max_in_pkts": 8,
+              "max_retransmits": 0
+            }
+          }
+        ],
+        "outcome": "weakened",
+        "summary": "Verifies whether L3/L4 packet/port observables ground scan/DoS claims."
+      },
+      {
+        "hypothesis_id": "hyp_benign_privacy_or_drift",
+        "title": "Benign Traffic / ECH Privacy Feature (CR-03) / Software Fingerprint Drift (CR-05)",
+        "category": "benign_alternative",
+        "plausibility": "low",
+        "supporting_checks": [
+          {
+            "check_name": "benign_or_neutral_l5_l6_check",
+            "direction": "supporting",
+            "passed": false,
+            "detail": "Fusion score below threshold and zero policy/behavioral rules triggered.",
+            "observed_value": {
+              "max_s_total": 0.8138886235896526,
+              "ech_observed": false,
+              "fingerprint_present": false
+            }
+          }
+        ],
+        "disconfirming_checks": [
+          {
+            "check_name": "corroborated_malicious_or_policy_evidence",
+            "direction": "disconfirming",
+            "passed": true,
+            "detail": "Disconfirms benign hypothesis when multi-channel fusion or deterministic rules fire.",
+            "observed_value": {
+              "active_reason_codes": [
+                "RULE_CR01_TLS12_RSA_POLICY_DEVIATION",
+                "RULE_L4_LOW_JITTER_PERIODIC_TIMING"
+              ],
+              "max_s_total": 0.8138886235896526
+            }
+          }
+        ],
+        "outcome": "refuted",
+        "summary": "Mandatory benign alternative hypothesis preventing ECH/fingerprint false positives."
+      }
+    ],
+    "verification": {
+      "verified_malicious": false,
+      "policy_anomaly_only": true,
+      "severity": "medium",
+      "confidence": 0.85,
+      "corroborating_channels": [
+        "rule",
+        "classifier"
+      ],
+      "deterministic_checks": {
+        "no_single_stochastic_high_severity": true,
+        "no_narrative_only_high_severity": true,
+        "ech_neutrality_cr03": true,
+        "fingerprint_not_sole_proof_cr05": true,
+        "data_quality_assessed": true
+      },
+      "data_quality": {
+        "l5_l6_available": true,
+        "sequence_available": false,
+        "total_flows": 5,
+        "contradictory_signals": []
+      },
+      "blocked_escalations": [],
+      "rationale": "Deterministic crypto policy violation (['RULE_CR01_TLS12_RSA_POLICY_DEVIATION']) without active compromise."
+    },
+    "attack_mappings": [
+      {
+        "technique_id": "T1573",
+        "technique_name": "Encrypted Channel",
+        "tactic": "Command and Control",
+        "confidence": 0.8138886235896526,
+        "rationale": "Observed negotiation and repeated anomalies support an encrypted-channel hypothesis. C2 intent remains unconfirmed (tls_session_count=4, low_jitter_alerts=3, sequence_max=0.000, classifier_max=0.872, max_s_total=0.814).",
+        "observed_signals": [
+          "tls_session_count=4",
+          "low_jitter_alerts=3",
+          "sequence_max=0.000",
+          "classifier_max=0.872",
+          "max_s_total=0.814"
+        ],
+        "event_ids": [
+          "evt_C6uTU2ydUCjFAgUi4",
+          "evt_COieBeqtqL0UWL9Kd",
+          "evt_CejZYE1gjMEH7uSeil",
+          "evt_CxcYyF19ms2vZYuaIb"
+        ],
+        "session_ids": [
+          "C6uTU2ydUCjFAgUi4",
+          "COieBeqtqL0UWL9Kd",
+          "CejZYE1gjMEH7uSeil",
+          "CxcYyF19ms2vZYuaIb"
+        ],
+        "supporting_event_ids": [
+          "evt_C6uTU2ydUCjFAgUi4",
+          "evt_COieBeqtqL0UWL9Kd",
+          "evt_CejZYE1gjMEH7uSeil",
+          "evt_CxcYyF19ms2vZYuaIb"
+        ]
+      }
+    ],
+    "unmapped_rationale": null,
+    "policy_recommendation": {
+      "recommended_tier": "R4",
+      "tier_name": "Crypto Policy Remediation",
+      "environment": "production",
+      "asset_criticality": "high",
+      "allowed_actions": [
+        "generate_tls_ssh_config_remediation_diff",
+        "run_lab_conformance_retest"
+      ],
+      "proposed_actions": [
+        "generate_tls_ssh_config_remediation_diff",
+        "run_lab_conformance_retest"
+      ],
+      "network_change_allowed": false,
+      "human_approval_required": true,
+      "auto_expire_minutes": null,
+      "rollback_required": false,
+      "retest_after_action": true,
+      "automatic_production_merge_allowed": false,
+      "rationale": "Cryptographic policy violation (CR-01/CR-02/CR-04) detected without confirmed active multi-channel compromise; proposing R4 config remediation diff and lab conformance retest.",
+      "policy_version": "1.0.0",
+      "default_posture": "DENY_BY_DEFAULT",
+      "execution_status": "PROPOSED_ONLY_NOT_EXECUTED",
+      "policy_constraints_applied": [
+        "default_posture=DENY_BY_DEFAULT",
+        "read_only_week9_no_network_execution",
+        "R4_human_approval_required_and_auto_merge_disabled"
+      ]
+    },
+    "narrative": {
+      "narrative": "Incident inc_6e02014ed9e33a09 on host h_a1242de2501f56fb9013550ab578a83c (window 134, Zeek L5/L6 enriched): max fusion score s_total=0.814 (dominant_signal=classifier, active_reason_codes=['RULE_CR01_TLS12_RSA_POLICY_DEVIATION', 'RULE_L4_LOW_JITTER_PERIODIC_TIMING']). Stage 4 deterministic verification set verified_malicious=False, severity=medium, corroborating_channels=['rule', 'classifier']. MITRE ATT&CK mapping(s): T1573 (Encrypted Channel). Recommended read-only response tier: R4 (Crypto Policy Remediation), human_approval_required=True, execution_status=PROPOSED_ONLY_NOT_EXECUTED.",
+      "provider": "offline_template",
+      "model": "deterministic-v1",
+      "offline": true,
+      "llm_enabled": false,
+      "severity_override_blocked": true,
+      "context_guard_passed": true,
+      "enforced_severity": "medium",
+      "enforced_verified_malicious": false
+    },
+    "stage_traces": [
+      {
+        "stage_name": "stage1_triage",
+        "status": "completed",
+        "started_at_utc": "2026-12-26T14:10:04Z",
+        "completed_at_utc": "2026-12-26T14:10:04Z",
+        "inputs_summary": {
+          "flow_count": 5,
+          "window_id": 134
+        },
+        "outputs_summary": {
+          "incident_id": "inc_6e02014ed9e33a09",
+          "max_s_total": 0.8138886235896526,
+          "dominant_signal": "classifier"
+        },
+        "guardrail_notes": [
+          "Correlated by stable session/event IDs, host tokens, and time window (SR-02).",
+          "Ground-truth label columns excluded."
+        ]
+      },
+      {
+        "stage_name": "stage2_enrich",
+        "status": "completed",
+        "started_at_utc": "2026-12-26T14:10:04Z",
+        "completed_at_utc": "2026-12-26T14:10:04Z",
+        "inputs_summary": {
+          "l5_l6_available": true
+        },
+        "outputs_summary": {
+          "dataset_mode": "zeek_l5_l6_enriched",
+          "crypto_policy_checks": {
+            "CR-01_deprecated_tls": false,
+            "CR-02_cert_trust_anomaly": false,
+            "CR-03_ech_observed_neutral": false,
+            "CR-04_weak_ssh_kex": false,
+            "CR-05_fingerprint_present": false,
+            "CR-05_fingerprint_novel": false
+          }
+        },
+        "guardrail_notes": [
+          "L5/L6 availability: available=True, fields_present=9.",
+          "Read-only enrichment without raw L7 payload (SR-01, SR-09)."
+        ]
+      },
+      {
+        "stage_name": "stage3_hypothesis",
+        "status": "completed",
+        "started_at_utc": "2026-12-26T14:10:04Z",
+        "completed_at_utc": "2026-12-26T14:10:04Z",
+        "inputs_summary": {
+          "active_reason_codes": [
+            "RULE_CR01_TLS12_RSA_POLICY_DEVIATION",
+            "RULE_L4_LOW_JITTER_PERIODIC_TIMING"
+          ]
+        },
+        "outputs_summary": {
+          "hypothesis_count": 3,
+          "supported_hypotheses": []
+        },
+        "guardrail_notes": [
+          "Every hypothesis contains >= 1 supporting check and >= 1 disconfirming check (Sec 15 Stage 3)."
+        ]
+      },
+      {
+        "stage_name": "stage4_verify",
+        "status": "completed",
+        "started_at_utc": "2026-12-26T14:10:04Z",
+        "completed_at_utc": "2026-12-26T14:10:04Z",
+        "inputs_summary": {
+          "corroborating_channels": [
+            "rule",
+            "classifier"
+          ]
+        },
+        "outputs_summary": {
+          "verified_malicious": false,
+          "policy_anomaly_only": true,
+          "severity": "medium",
+          "blocked_escalations": []
+        },
+        "guardrail_notes": [
+          "Deterministic verifier prevents high severity from single stochastic model or LLM narrative alone (SR-04, Sec 15 Stage 4)."
+        ]
+      },
+      {
+        "stage_name": "stage5_map_recommend_explain",
+        "status": "completed",
+        "started_at_utc": "2026-12-26T14:10:04Z",
+        "completed_at_utc": "2026-12-26T14:10:04Z",
+        "inputs_summary": {
+          "verified_malicious": false,
+          "severity": "medium"
+        },
+        "outputs_summary": {
+          "attack_technique_ids": [
+            "T1573"
+          ],
+          "recommended_tier": "R4",
+          "human_approval_required": true,
+          "execution_status": "PROPOSED_ONLY_NOT_EXECUTED"
+        },
+        "guardrail_notes": [
+          "Evidence-grounded ATT&CK mapping only (SR-05); no mechanical TLS/SSH mapping.",
+          "Read-only policy tier attachment only (`PROPOSED_ONLY_NOT_EXECUTED`, SR-07).",
+          "Narrative generation pre-guarded by ScopePolicyGuard and cannot escalate severity."
+        ]
+      }
+    ],
+    "audit_summary": {
+      "passed": true,
+      "violations": [],
+      "redactions_applied": [],
+      "stripped_ground_truth_columns": [
+        "label",
+        "scenario_id",
+        "attack_family",
+        "attack_label",
+        "attack_layers",
+        "attack_mapping",
+        "attack_mapping_candidate",
+        "attack_mapping_status",
+        "ground_truth_source"
+      ],
+      "l5_l6_fields_present": [
+        "baseline_fp_prevalence",
+        "cert_spki_token",
+        "cert_status",
+        "cert_validity_days",
+        "fanout_5m",
+        "new_edge_score",
+        "security_proto",
+        "session_rate_5m",
+        "ssh_cipher_class",
+        "ssh_kex_class",
+        "ssh_mac_class",
+        "tls_cipher_class",
+        "tls_version"
+      ],
+      "compliance_anchors": [
+        "SR-01",
+        "SR-06",
+        "SR-07",
+        "CR-06",
+        "Section 8",
+        "Section 11"
+      ]
+    },
+    "evidence_graph": {
+      "incident_id": "inc_6e02014ed9e33a09",
+      "window_id": 134,
+      "primary_host_token": "h_a1242de2501f56fb9013550ab578a83c",
+      "target_host_tokens": [
+        "h_bb56eb12676a869073f0f19fe724f71b"
+      ],
+      "session_ids": [
+        "C6bfpt1KKfL9zQ7SQi",
+        "C6uTU2ydUCjFAgUi4",
+        "COieBeqtqL0UWL9Kd",
+        "CejZYE1gjMEH7uSeil",
+        "CxcYyF19ms2vZYuaIb"
+      ],
+      "event_ids": [
+        "evt_C6bfpt1KKfL9zQ7SQi",
+        "evt_C6uTU2ydUCjFAgUi4",
+        "evt_COieBeqtqL0UWL9Kd",
+        "evt_CejZYE1gjMEH7uSeil",
+        "evt_CxcYyF19ms2vZYuaIb"
+      ],
+      "created_at_utc": "2026-11-27T12:27:46.152555+00:00",
+      "detector_versions": {
+        "rule": "ZeekRulesBaseline-v2",
+        "classifier": "release-rf-v1",
+        "fusion": "release-v1"
+      },
+      "fusion_summary": {
+        "max_s_total": 0.8138886235896526,
+        "mean_s_total": 0.7123273192341377,
+        "dominant_signal": "classifier",
+        "dominant_signal_counts": {
+          "classifier": 5
+        },
+        "component_scores_max": {
+          "rule": 0.58,
+          "classifier": 0.8723607794870658,
+          "anomaly": 0.0,
+          "sequence": 0.0
+        },
+        "weighted_contributions_max": {
+          "rule": 0.11599999999999999,
+          "classifier": 0.6978886235896526,
+          "anomaly": 0.0,
+          "sequence": 0.0
+        },
+        "reason_codes_union": [
+          "RULE_CR01_TLS12_RSA_POLICY_DEVIATION",
+          "RULE_L4_LOW_JITTER_PERIODIC_TIMING"
+        ],
+        "active_reason_codes_union": [
+          "RULE_CR01_TLS12_RSA_POLICY_DEVIATION",
+          "RULE_L4_LOW_JITTER_PERIODIC_TIMING"
+        ]
+      },
+      "l5_l6_observables": {
+        "available": true,
+        "fields_present": [
+          "cert_spki_token",
+          "cert_status",
+          "cert_validity_days",
+          "fanout_5m",
+          "new_edge_score",
+          "security_proto",
+          "session_rate_5m",
+          "tls_cipher_class",
+          "tls_version"
+        ],
+        "missing_fields": [
+          "cert_issuer_class",
+          "ja4",
+          "ja3_optional",
+          "hassh",
+          "ech_observed",
+          "ssh_kex_class",
+          "ssh_cipher_class",
+          "ssh_mac_class",
+          "baseline_fp_prevalence"
+        ],
+        "ech_observed_any": false,
+        "tls_versions": [
+          "TLSv12",
+          "TLSv13"
+        ],
+        "cert_statuses": [
+          "valid"
+        ],
+        "cert_spki_tokens": [
+          "spki_635593a13e866f16a7c7e41a"
+        ],
+        "ja4_fingerprints": [],
+        "hassh_fingerprints": [],
+        "ssh_kex_classes": []
+      },
+      "nodes": [
+        {
+          "node_id": "attck_T1573",
+          "node_type": "attack_technique",
+          "label": "T1573 \u2014 Encrypted Channel",
+          "attributes": {
+            "technique_id": "T1573",
+            "technique_name": "Encrypted Channel",
+            "tactic": "Command and Control",
+            "confidence": 0.8138886235896526,
+            "rationale": "Observed negotiation and repeated anomalies support an encrypted-channel hypothesis. C2 intent remains unconfirmed (tls_session_count=4, low_jitter_alerts=3, sequence_max=0.000, classifier_max=0.872, max_s_total=0.814).",
+            "observed_signals": [
+              "tls_session_count=4",
+              "low_jitter_alerts=3",
+              "sequence_max=0.000",
+              "classifier_max=0.872",
+              "max_s_total=0.814"
+            ],
+            "event_ids": [
+              "evt_C6uTU2ydUCjFAgUi4",
+              "evt_COieBeqtqL0UWL9Kd",
+              "evt_CejZYE1gjMEH7uSeil",
+              "evt_CxcYyF19ms2vZYuaIb"
+            ],
+            "session_ids": [
+              "C6uTU2ydUCjFAgUi4",
+              "COieBeqtqL0UWL9Kd",
+              "CejZYE1gjMEH7uSeil",
+              "CxcYyF19ms2vZYuaIb"
+            ],
+            "supporting_event_ids": [
+              "evt_C6uTU2ydUCjFAgUi4",
+              "evt_COieBeqtqL0UWL9Kd",
+              "evt_CejZYE1gjMEH7uSeil",
+              "evt_CxcYyF19ms2vZYuaIb"
+            ]
+          }
+        },
+        {
+          "node_id": "cert_63b9dec335fe",
+          "node_type": "certificate",
+          "label": "spki_635593a13e866f16a7c7e41a",
+          "attributes": {
+            "cert_spki_token": "spki_635593a13e866f16a7c7e41a",
+            "cert_status": "valid",
+            "cert_issuer_class": null,
+            "cert_validity_days": 30.0
+          }
+        },
+        {
+          "node_id": "host_h_a1242de2501f56fb9013550ab578a83c",
+          "node_type": "host",
+          "label": "h_a1242de2501f56fb9013550ab578a83c",
+          "attributes": {
+            "host_token": "h_a1242de2501f56fb9013550ab578a83c",
+            "role": "source"
+          }
+        },
+        {
+          "node_id": "host_h_bb56eb12676a869073f0f19fe724f71b",
+          "node_type": "host",
+          "label": "h_bb56eb12676a869073f0f19fe724f71b",
+          "attributes": {
+            "host_token": "h_bb56eb12676a869073f0f19fe724f71b",
+            "role": "destination"
+          }
+        },
+        {
+          "node_id": "inc_6e02014ed9e33a09",
+          "node_type": "incident",
+          "label": "Incident inc_6e02014ed9e33a09",
+          "attributes": {
+            "window_id": 134,
+            "primary_host_token": "h_a1242de2501f56fb9013550ab578a83c",
+            "total_flow_count": 5,
+            "alerted_flow_count": 4,
+            "max_s_total": 0.8138886235896526,
+            "mean_s_total": 0.7123273192341377,
+            "dominant_signal": "classifier",
+            "correlation_keys": [
+              "src_host_window:h_a1242de2501f56fb9013550ab578a83c:134",
+              "shared_cert_spki:spki_635593a13e866f16a7c7e41a"
+            ]
+          }
+        },
+        {
+          "node_id": "sess_C6bfpt1KKfL9zQ7SQi",
+          "node_type": "session",
+          "label": "C6bfpt1KKfL9zQ7SQi",
+          "attributes": {
+            "event_id": "evt_C6bfpt1KKfL9zQ7SQi",
+            "session_id": "C6bfpt1KKfL9zQ7SQi",
+            "flow_order_id": 509,
+            "window_id": 134,
+            "dst_port": 18443,
+            "proto": 6,
+            "in_bytes": 329,
+            "out_bytes": 1879,
+            "in_pkts": 8,
+            "out_pkts": 7,
+            "flow_duration_ms": 3,
+            "retransmitted_pkts": 0,
+            "bytes_ratio": 0.17553190886974335,
+            "is_tls_port": true,
+            "is_ssh_port": false,
+            "s_total": 0.4383959715816239,
+            "prediction": 0,
+            "threshold": 0.46,
+            "dominant_signal": "classifier",
+            "component_scores": {
+              "rule": 0.0,
+              "classifier": 0.5479949644770299,
+              "anomaly": 0.0,
+              "sequence": 0.0
+            },
+            "weighted_contributions": {
+              "rule": 0.0,
+              "classifier": 0.4383959715816239,
+              "anomaly": 0.0,
+              "sequence": 0.0
+            },
+            "reason_codes": [],
+            "active_reason_codes": [],
+            "tls_version": "TLSv13",
+            "new_edge_score": 0.0
+          }
+        },
+        {
+          "node_id": "sess_C6uTU2ydUCjFAgUi4",
+          "node_type": "session",
+          "label": "C6uTU2ydUCjFAgUi4",
+          "attributes": {
+            "event_id": "evt_C6uTU2ydUCjFAgUi4",
+            "session_id": "C6uTU2ydUCjFAgUi4",
+            "flow_order_id": 510,
+            "window_id": 134,
+            "dst_port": 18443,
+            "proto": 6,
+            "in_bytes": 286,
+            "out_bytes": 1461,
+            "in_pkts": 8,
+            "out_pkts": 6,
+            "flow_duration_ms": 3,
+            "retransmitted_pkts": 0,
+            "bytes_ratio": 0.19630642235279083,
+            "is_tls_port": true,
+            "is_ssh_port": false,
+            "s_total": 0.7947966742541771,
+            "prediction": 1,
+            "threshold": 0.46,
+            "dominant_signal": "classifier",
+            "component_scores": {
+              "rule": 0.56,
+              "classifier": 0.8534958428177213,
+              "anomaly": 0.0,
+              "sequence": 0.0
+            },
+            "weighted_contributions": {
+              "rule": 0.11200000000000002,
+              "classifier": 0.6827966742541771,
+              "anomaly": 0.0,
+              "sequence": 0.0
+            },
+            "reason_codes": [
+              "RULE_CR01_TLS12_RSA_POLICY_DEVIATION"
+            ],
+            "active_reason_codes": [
+              "RULE_CR01_TLS12_RSA_POLICY_DEVIATION"
+            ],
+            "tls_version": "TLSv12",
+            "cert_status": "valid",
+            "cert_spki_token": "spki_635593a13e866f16a7c7e41a",
+            "new_edge_score": 0.0
+          }
+        },
+        {
+          "node_id": "sess_COieBeqtqL0UWL9Kd",
+          "node_type": "session",
+          "label": "COieBeqtqL0UWL9Kd",
+          "attributes": {
+            "event_id": "evt_COieBeqtqL0UWL9Kd",
+            "session_id": "COieBeqtqL0UWL9Kd",
+            "flow_order_id": 511,
+            "window_id": 134,
+            "dst_port": 18443,
+            "proto": 6,
+            "in_bytes": 286,
+            "out_bytes": 1461,
+            "in_pkts": 8,
+            "out_pkts": 6,
+            "flow_duration_ms": 3,
+            "retransmitted_pkts": 0,
+            "bytes_ratio": 0.19630642235279083,
+            "is_tls_port": true,
+            "is_ssh_port": false,
+            "s_total": 0.8138886235896526,
+            "prediction": 1,
+            "threshold": 0.46,
+            "dominant_signal": "classifier",
+            "component_scores": {
+              "rule": 0.58,
+              "classifier": 0.8723607794870658,
+              "anomaly": 0.0,
+              "sequence": 0.0
+            },
+            "weighted_contributions": {
+              "rule": 0.11599999999999999,
+              "classifier": 0.6978886235896526,
+              "anomaly": 0.0,
+              "sequence": 0.0
+            },
+            "reason_codes": [
+              "RULE_L4_LOW_JITTER_PERIODIC_TIMING",
+              "RULE_CR01_TLS12_RSA_POLICY_DEVIATION"
+            ],
+            "active_reason_codes": [
+              "RULE_L4_LOW_JITTER_PERIODIC_TIMING",
+              "RULE_CR01_TLS12_RSA_POLICY_DEVIATION"
+            ],
+            "tls_version": "TLSv12",
+            "cert_status": "valid",
+            "cert_spki_token": "spki_635593a13e866f16a7c7e41a",
+            "new_edge_score": 0.0
+          }
+        },
+        {
+          "node_id": "sess_CejZYE1gjMEH7uSeil",
+          "node_type": "session",
+          "label": "CejZYE1gjMEH7uSeil",
+          "attributes": {
+            "event_id": "evt_CejZYE1gjMEH7uSeil",
+            "session_id": "CejZYE1gjMEH7uSeil",
+            "flow_order_id": 512,
+            "window_id": 134,
+            "dst_port": 18443,
+            "proto": 6,
+            "in_bytes": 329,
+            "out_bytes": 1879,
+            "in_pkts": 8,
+            "out_pkts": 7,
+            "flow_duration_ms": 3,
+            "retransmitted_pkts": 0,
+            "bytes_ratio": 0.17553190886974335,
+            "is_tls_port": true,
+            "is_ssh_port": false,
+            "s_total": 0.7124226306846733,
+            "prediction": 1,
+            "threshold": 0.46,
+            "dominant_signal": "classifier",
+            "component_scores": {
+              "rule": 0.58,
+              "classifier": 0.7455282883558416,
+              "anomaly": 0.0,
+              "sequence": 0.0
+            },
+            "weighted_contributions": {
+              "rule": 0.11599999999999999,
+              "classifier": 0.5964226306846733,
+              "anomaly": 0.0,
+              "sequence": 0.0
+            },
+            "reason_codes": [
+              "RULE_L4_LOW_JITTER_PERIODIC_TIMING"
+            ],
+            "active_reason_codes": [
+              "RULE_L4_LOW_JITTER_PERIODIC_TIMING"
+            ],
+            "tls_version": "TLSv13",
+            "new_edge_score": 0.0
+          }
+        },
+        {
+          "node_id": "sess_CxcYyF19ms2vZYuaIb",
+          "node_type": "session",
+          "label": "CxcYyF19ms2vZYuaIb",
+          "attributes": {
+            "event_id": "evt_CxcYyF19ms2vZYuaIb",
+            "session_id": "CxcYyF19ms2vZYuaIb",
+            "flow_order_id": 513,
+            "window_id": 134,
+            "dst_port": 18443,
+            "proto": 6,
+            "in_bytes": 286,
+            "out_bytes": 1461,
+            "in_pkts": 8,
+            "out_pkts": 6,
+            "flow_duration_ms": 3,
+            "retransmitted_pkts": 0,
+            "bytes_ratio": 0.19630642235279083,
+            "is_tls_port": true,
+            "is_ssh_port": false,
+            "s_total": 0.8021326960605609,
+            "prediction": 1,
+            "threshold": 0.46,
+            "dominant_signal": "classifier",
+            "component_scores": {
+              "rule": 0.58,
+              "classifier": 0.857665870075701,
+              "anomaly": 0.0,
+              "sequence": 0.0
+            },
+            "weighted_contributions": {
+              "rule": 0.11599999999999999,
+              "classifier": 0.6861326960605609,
+              "anomaly": 0.0,
+              "sequence": 0.0
+            },
+            "reason_codes": [
+              "RULE_L4_LOW_JITTER_PERIODIC_TIMING",
+              "RULE_CR01_TLS12_RSA_POLICY_DEVIATION"
+            ],
+            "active_reason_codes": [
+              "RULE_L4_LOW_JITTER_PERIODIC_TIMING",
+              "RULE_CR01_TLS12_RSA_POLICY_DEVIATION"
+            ],
+            "tls_version": "TLSv12",
+            "cert_status": "valid",
+            "cert_spki_token": "spki_635593a13e866f16a7c7e41a",
+            "new_edge_score": 0.0
+          }
+        },
+        {
+          "node_id": "sig_RULE_CR01_TLS12_RSA_POLICY_DEVIATION",
+          "node_type": "analytic_signal",
+          "label": "RULE_CR01_TLS12_RSA_POLICY_DEVIATION",
+          "attributes": {
+            "signal_kind": "reason_code",
+            "code": "RULE_CR01_TLS12_RSA_POLICY_DEVIATION"
+          }
+        },
+        {
+          "node_id": "sig_RULE_L4_LOW_JITTER_PERIODIC_TIMING",
+          "node_type": "analytic_signal",
+          "label": "RULE_L4_LOW_JITTER_PERIODIC_TIMING",
+          "attributes": {
+            "signal_kind": "reason_code",
+            "code": "RULE_L4_LOW_JITTER_PERIODIC_TIMING"
+          }
+        },
+        {
+          "node_id": "sig_channel_classifier",
+          "node_type": "analytic_signal",
+          "label": "channel:classifier",
+          "attributes": {
+            "signal_kind": "fusion_channel",
+            "channel": "classifier",
+            "max_score": 0.8723607794870658
+          }
+        },
+        {
+          "node_id": "sig_channel_rule",
+          "node_type": "analytic_signal",
+          "label": "channel:rule",
+          "attributes": {
+            "signal_kind": "fusion_channel",
+            "channel": "rule",
+            "max_score": 0.58
+          }
+        }
+      ],
+      "edges": [
+        {
+          "edge_id": "edge_0dc5a462b94cc02e",
+          "source_id": "sess_CejZYE1gjMEH7uSeil",
+          "target_id": "attck_T1573",
+          "relation": "EVIDENCED_BY_SESSION",
+          "attributes": {}
+        },
+        {
+          "edge_id": "edge_1a7768ca9fb870d8",
+          "source_id": "sess_C6uTU2ydUCjFAgUi4",
+          "target_id": "cert_63b9dec335fe",
+          "relation": "PRESENTED_CERT",
+          "attributes": {}
+        },
+        {
+          "edge_id": "edge_1ce7e059e17a88c6",
+          "source_id": "host_h_a1242de2501f56fb9013550ab578a83c",
+          "target_id": "sess_C6bfpt1KKfL9zQ7SQi",
+          "relation": "INITIATED_SESSION",
+          "attributes": {}
+        },
+        {
+          "edge_id": "edge_27903e56df03adb0",
+          "source_id": "sess_C6uTU2ydUCjFAgUi4",
+          "target_id": "sig_RULE_CR01_TLS12_RSA_POLICY_DEVIATION",
+          "relation": "TRIGGERED_SIGNAL",
+          "attributes": {}
+        },
+        {
+          "edge_id": "edge_28d8115e8d264ab3",
+          "source_id": "sess_CxcYyF19ms2vZYuaIb",
+          "target_id": "host_h_bb56eb12676a869073f0f19fe724f71b",
+          "relation": "CONNECTED_TO",
+          "attributes": {
+            "dst_port": 18443
+          }
+        },
+        {
+          "edge_id": "edge_2a147bcc39573657",
+          "source_id": "sess_COieBeqtqL0UWL9Kd",
+          "target_id": "sig_channel_rule",
+          "relation": "TRIGGERED_SIGNAL",
+          "attributes": {
+            "score": 0.58
+          }
+        },
+        {
+          "edge_id": "edge_34e5844c671df8b0",
+          "source_id": "sess_C6uTU2ydUCjFAgUi4",
+          "target_id": "host_h_bb56eb12676a869073f0f19fe724f71b",
+          "relation": "CONNECTED_TO",
+          "attributes": {
+            "dst_port": 18443
+          }
+        },
+        {
+          "edge_id": "edge_379136f388acf68b",
+          "source_id": "host_h_a1242de2501f56fb9013550ab578a83c",
+          "target_id": "sess_COieBeqtqL0UWL9Kd",
+          "relation": "INITIATED_SESSION",
+          "attributes": {}
+        },
+        {
+          "edge_id": "edge_39552315dcade6f9",
+          "source_id": "inc_6e02014ed9e33a09",
+          "target_id": "attck_T1573",
+          "relation": "MAPPED_TO_TECHNIQUE",
+          "attributes": {}
+        },
+        {
+          "edge_id": "edge_3b8e9beb7f240d5d",
+          "source_id": "sess_COieBeqtqL0UWL9Kd",
+          "target_id": "sig_channel_classifier",
+          "relation": "TRIGGERED_SIGNAL",
+          "attributes": {
+            "score": 0.8723607794870658
+          }
+        },
+        {
+          "edge_id": "edge_4818e3eb51df4546",
+          "source_id": "sess_CxcYyF19ms2vZYuaIb",
+          "target_id": "sig_channel_rule",
+          "relation": "TRIGGERED_SIGNAL",
+          "attributes": {
+            "score": 0.58
+          }
+        },
+        {
+          "edge_id": "edge_49ccb76a5ccb68e8",
+          "source_id": "host_h_a1242de2501f56fb9013550ab578a83c",
+          "target_id": "sess_CxcYyF19ms2vZYuaIb",
+          "relation": "INITIATED_SESSION",
+          "attributes": {}
+        },
+        {
+          "edge_id": "edge_4ade322e281b4511",
+          "source_id": "sess_C6uTU2ydUCjFAgUi4",
+          "target_id": "attck_T1573",
+          "relation": "EVIDENCED_BY_SESSION",
+          "attributes": {}
+        },
+        {
+          "edge_id": "edge_4ba3ed7a1796c362",
+          "source_id": "inc_6e02014ed9e33a09",
+          "target_id": "host_h_bb56eb12676a869073f0f19fe724f71b",
+          "relation": "TARGETS_DESTINATION",
+          "attributes": {}
+        },
+        {
+          "edge_id": "edge_4c8d5737e9643d8c",
+          "source_id": "sess_CejZYE1gjMEH7uSeil",
+          "target_id": "sig_RULE_L4_LOW_JITTER_PERIODIC_TIMING",
+          "relation": "TRIGGERED_SIGNAL",
+          "attributes": {}
+        },
+        {
+          "edge_id": "edge_4f8e1743cd5a00d7",
+          "source_id": "sess_CxcYyF19ms2vZYuaIb",
+          "target_id": "attck_T1573",
+          "relation": "EVIDENCED_BY_SESSION",
+          "attributes": {}
+        },
+        {
+          "edge_id": "edge_52e1c228ddd08c36",
+          "source_id": "sess_COieBeqtqL0UWL9Kd",
+          "target_id": "cert_63b9dec335fe",
+          "relation": "PRESENTED_CERT",
+          "attributes": {}
+        },
+        {
+          "edge_id": "edge_57eebde3f4664a37",
+          "source_id": "sess_COieBeqtqL0UWL9Kd",
+          "target_id": "attck_T1573",
+          "relation": "EVIDENCED_BY_SESSION",
+          "attributes": {}
+        },
+        {
+          "edge_id": "edge_590a944217f38437",
+          "source_id": "host_h_a1242de2501f56fb9013550ab578a83c",
+          "target_id": "sess_CejZYE1gjMEH7uSeil",
+          "relation": "INITIATED_SESSION",
+          "attributes": {}
+        },
+        {
+          "edge_id": "edge_7482b49b64554aea",
+          "source_id": "sess_COieBeqtqL0UWL9Kd",
+          "target_id": "sig_RULE_L4_LOW_JITTER_PERIODIC_TIMING",
+          "relation": "TRIGGERED_SIGNAL",
+          "attributes": {}
+        },
+        {
+          "edge_id": "edge_784016bcca164257",
+          "source_id": "inc_6e02014ed9e33a09",
+          "target_id": "host_h_a1242de2501f56fb9013550ab578a83c",
+          "relation": "INVOLVES_SOURCE",
+          "attributes": {}
+        },
+        {
+          "edge_id": "edge_83a53b13f34d1e61",
+          "source_id": "sess_CejZYE1gjMEH7uSeil",
+          "target_id": "host_h_bb56eb12676a869073f0f19fe724f71b",
+          "relation": "CONNECTED_TO",
+          "attributes": {
+            "dst_port": 18443
+          }
+        },
+        {
+          "edge_id": "edge_8723df5f6b05fe7a",
+          "source_id": "sess_CxcYyF19ms2vZYuaIb",
+          "target_id": "sig_RULE_L4_LOW_JITTER_PERIODIC_TIMING",
+          "relation": "TRIGGERED_SIGNAL",
+          "attributes": {}
+        },
+        {
+          "edge_id": "edge_878aea2a9d624a67",
+          "source_id": "sess_C6bfpt1KKfL9zQ7SQi",
+          "target_id": "sig_channel_classifier",
+          "relation": "TRIGGERED_SIGNAL",
+          "attributes": {
+            "score": 0.5479949644770299
+          }
+        },
+        {
+          "edge_id": "edge_8bfaccabe482a1fc",
+          "source_id": "sess_CxcYyF19ms2vZYuaIb",
+          "target_id": "sig_RULE_CR01_TLS12_RSA_POLICY_DEVIATION",
+          "relation": "TRIGGERED_SIGNAL",
+          "attributes": {}
+        },
+        {
+          "edge_id": "edge_9685658164d8a5aa",
+          "source_id": "sess_C6bfpt1KKfL9zQ7SQi",
+          "target_id": "host_h_bb56eb12676a869073f0f19fe724f71b",
+          "relation": "CONNECTED_TO",
+          "attributes": {
+            "dst_port": 18443
+          }
+        },
+        {
+          "edge_id": "edge_a63f84ee247ec997",
+          "source_id": "sess_CxcYyF19ms2vZYuaIb",
+          "target_id": "cert_63b9dec335fe",
+          "relation": "PRESENTED_CERT",
+          "attributes": {}
+        },
+        {
+          "edge_id": "edge_c1c696d5d6a4371f",
+          "source_id": "sess_CxcYyF19ms2vZYuaIb",
+          "target_id": "sig_channel_classifier",
+          "relation": "TRIGGERED_SIGNAL",
+          "attributes": {
+            "score": 0.857665870075701
+          }
+        },
+        {
+          "edge_id": "edge_ccd8b8e1c0be8346",
+          "source_id": "sess_C6uTU2ydUCjFAgUi4",
+          "target_id": "sig_channel_classifier",
+          "relation": "TRIGGERED_SIGNAL",
+          "attributes": {
+            "score": 0.8534958428177213
+          }
+        },
+        {
+          "edge_id": "edge_d828f4e5f6b12773",
+          "source_id": "sess_C6uTU2ydUCjFAgUi4",
+          "target_id": "sig_channel_rule",
+          "relation": "TRIGGERED_SIGNAL",
+          "attributes": {
+            "score": 0.56
+          }
+        },
+        {
+          "edge_id": "edge_dd3a2374a58ca392",
+          "source_id": "sess_CejZYE1gjMEH7uSeil",
+          "target_id": "sig_channel_rule",
+          "relation": "TRIGGERED_SIGNAL",
+          "attributes": {
+            "score": 0.58
+          }
+        },
+        {
+          "edge_id": "edge_ddc60e96f51a3db5",
+          "source_id": "sess_CejZYE1gjMEH7uSeil",
+          "target_id": "sig_channel_classifier",
+          "relation": "TRIGGERED_SIGNAL",
+          "attributes": {
+            "score": 0.7455282883558416
+          }
+        },
+        {
+          "edge_id": "edge_dfb8c35d596183f0",
+          "source_id": "sess_COieBeqtqL0UWL9Kd",
+          "target_id": "host_h_bb56eb12676a869073f0f19fe724f71b",
+          "relation": "CONNECTED_TO",
+          "attributes": {
+            "dst_port": 18443
+          }
+        },
+        {
+          "edge_id": "edge_f2f0c3e4b2fa4fc1",
+          "source_id": "host_h_a1242de2501f56fb9013550ab578a83c",
+          "target_id": "sess_C6uTU2ydUCjFAgUi4",
+          "relation": "INITIATED_SESSION",
+          "attributes": {}
+        },
+        {
+          "edge_id": "edge_fbe7627bdfaa110e",
+          "source_id": "sess_COieBeqtqL0UWL9Kd",
+          "target_id": "sig_RULE_CR01_TLS12_RSA_POLICY_DEVIATION",
+          "relation": "TRIGGERED_SIGNAL",
+          "attributes": {}
+        }
+      ],
+      "attack_mappings": [
+        {
+          "technique_id": "T1573",
+          "technique_name": "Encrypted Channel",
+          "tactic": "Command and Control",
+          "confidence": 0.8138886235896526,
+          "rationale": "Observed negotiation and repeated anomalies support an encrypted-channel hypothesis. C2 intent remains unconfirmed (tls_session_count=4, low_jitter_alerts=3, sequence_max=0.000, classifier_max=0.872, max_s_total=0.814).",
+          "observed_signals": [
+            "tls_session_count=4",
+            "low_jitter_alerts=3",
+            "sequence_max=0.000",
+            "classifier_max=0.872",
+            "max_s_total=0.814"
+          ],
+          "event_ids": [
+            "evt_C6uTU2ydUCjFAgUi4",
+            "evt_COieBeqtqL0UWL9Kd",
+            "evt_CejZYE1gjMEH7uSeil",
+            "evt_CxcYyF19ms2vZYuaIb"
+          ],
+          "session_ids": [
+            "C6uTU2ydUCjFAgUi4",
+            "COieBeqtqL0UWL9Kd",
+            "CejZYE1gjMEH7uSeil",
+            "CxcYyF19ms2vZYuaIb"
+          ],
+          "supporting_event_ids": [
+            "evt_C6uTU2ydUCjFAgUi4",
+            "evt_COieBeqtqL0UWL9Kd",
+            "evt_CejZYE1gjMEH7uSeil",
+            "evt_CxcYyF19ms2vZYuaIb"
+          ]
+        }
+      ],
+      "unmapped_rationale": null
+    }
+  },
+  "plan": {
+    "plan_id": "plan_4105e6048f20",
+    "incident_id": "inc_6e02014ed9e33a09",
+    "tier": "R4",
+    "tier_name": "Crypto Policy Remediation",
+    "environment": "production",
+    "asset_criticality": "high",
+    "target_host_token": "h_a1242de2501f56fb9013550ab578a83c",
+    "target_host_tokens": [
+      "h_bb56eb12676a869073f0f19fe724f71b"
+    ],
+    "selected_actions": [
+      "generate_tls_ssh_config_remediation_diff"
+    ],
+    "allowed_actions": [
+      "generate_tls_ssh_config_remediation_diff",
+      "run_lab_conformance_retest"
+    ],
+    "network_change_allowed": false,
+    "human_approval_required": true,
+    "auto_expire_minutes": null,
+    "rollback_required": false,
+    "retest_after_action": true,
+    "automatic_production_merge_allowed": false,
+    "policy_status": "REQUIRES_HUMAN_APPROVAL",
+    "denial_reasons": [],
+    "rationale": "Cryptographic policy violation (CR-01/CR-02/CR-04) detected without confirmed active multi-channel compromise; proposing R4 config remediation diff and lab conformance retest. Plan requires explicit human approval before execution (DENY_BY_DEFAULT, SR-07).",
+    "policy_version": "1.0.0",
+    "default_posture": "DENY_BY_DEFAULT",
+    "verified_malicious": false,
+    "policy_anomaly_only": true,
+    "severity": "medium",
+    "corroborating_channels": [
+      "rule",
+      "classifier"
+    ],
+    "attack_technique_ids": [
+      "T1573"
+    ],
+    "crypto_policy_checks": {
+      "CR-01_deprecated_tls": false,
+      "CR-02_cert_trust_anomaly": false,
+      "CR-03_ech_observed_neutral": false,
+      "CR-04_weak_ssh_kex": false,
+      "CR-05_fingerprint_present": false,
+      "CR-05_fingerprint_novel": false
+    },
+    "max_s_total": 0.8138886235896526,
+    "alerted_flow_count": 4
+  },
+  "gate": {
+    "plan_id": "plan_4105e6048f20",
+    "incident_id": "inc_6e02014ed9e33a09",
+    "approved": false,
+    "status": "DENIED_BY_DEFAULT",
+    "reviewer_id": null,
+    "reason": "Human approval required for R4 in 'production' (criticality=high); blocked under DENY_BY_DEFAULT (SR-06/SR-07).",
+    "decided_at_utc": "2026-12-26T14:10:04Z",
+    "policy_anchors": [
+      "SR-06",
+      "SR-07"
+    ]
+  },
+  "action": {
+    "action_record_id": "act_257390a19ff9",
+    "plan_id": "plan_4105e6048f20",
+    "incident_id": "inc_6e02014ed9e33a09",
+    "tier": "R4",
+    "environment": "production",
+    "asset_criticality": "high",
+    "target_host_token": "h_a1242de2501f56fb9013550ab578a83c",
+    "outcome": "DENIED_BY_DEFAULT",
+    "executed_actions": [],
+    "network_state_mutated": false,
+    "containment_entries": [],
+    "remediation_diffs": [],
+    "rollback_tokens": [],
+    "gate_decision": {
+      "plan_id": "plan_4105e6048f20",
+      "incident_id": "inc_6e02014ed9e33a09",
+      "approved": false,
+      "status": "DENIED_BY_DEFAULT",
+      "reviewer_id": null,
+      "reason": "Human approval required for R4 in 'production' (criticality=high); blocked under DENY_BY_DEFAULT (SR-06/SR-07).",
+      "decided_at_utc": "2026-12-26T14:10:04Z",
+      "policy_anchors": [
+        "SR-06",
+        "SR-07"
+      ]
+    },
+    "simulated_time_to_containment_ms": 0.0,
+    "created_at_utc": "2026-12-26T14:10:04Z",
+    "logical_minute": 0.0
+  },
+  "observation": {
+    "window_id": 135,
+    "post_max_s_total": 0.9724918494876057,
+    "post_alerted_flow_count": 5,
+    "post_total_flow_count": 5,
+    "benign_traffic_disruption_ratio": 0.0,
+    "false_positive_confirmed": false,
+    "crypto_conformance_passed": null,
+    "active_reason_codes": [],
+    "notes": "Later recorded window. No causal effect inferred."
+  },
+  "follow_up": "alerts_persist",
+  "retest": {
+    "retest_id": "ret_59c1bda2b30b",
+    "incident_id": "inc_6e02014ed9e33a09",
+    "plan_id": "plan_4105e6048f20",
+    "tier": "R4",
+    "outcome": "NO_RETEST_REQUIRED",
+    "containment_verified": false,
+    "false_positive_detected": false,
+    "auto_rollback_triggered": false,
+    "rollback_results": [],
+    "escalate_to_analyst": false,
+    "rationale": "No active containment or remediation diff to re-test (tier=R4, outcome=DENIED_BY_DEFAULT).",
+    "checked_at_utc": "2026-12-26T14:10:04Z"
+  }
+}

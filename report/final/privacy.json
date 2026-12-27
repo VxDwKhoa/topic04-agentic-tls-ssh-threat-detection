@@ -1,0 +1,497 @@
+{
+  "data/lab_metadata/conn.json": {
+    "rows": 2848,
+    "sha256": "4bfe94824444d0f38f892a88ef9dc2f31b855f696c3b2e836fbdd7a190ab395b",
+    "violations": 0
+  },
+  "data/lab_metadata/ssh.json": {
+    "rows": 873,
+    "sha256": "3317fd592eea1d94d614ca6ab08bfe5e1c555b3ddbd450a89ac1700286736762",
+    "violations": 0
+  },
+  "data/lab_metadata/ssl.json": {
+    "rows": 1669,
+    "sha256": "54406e20e36feb0135d5e4310bf209b0d5462ca0e706c29437b763acbf798650",
+    "violations": 0
+  },
+  "data/lab_metadata/x509.json": {
+    "rows": 480,
+    "sha256": "7719cceffc21dd749f1d4004d695bf78265c7b1ef12444f9be56dcca71c0610c",
+    "violations": 0
+  },
+  "data/lab_metadata/zeek_lab_metadata_v1.parquet": {
+    "rows": 2847,
+    "sha256": "2353433e1568c620d828115eee57ea5b30f4e23c892ffcd13a702b1904f76834",
+    "violations": 0
+  },
+  "data/manifests/scenario_manifest.csv": {
+    "rows": 2847,
+    "sha256": "8df46dfd80a41bb24dc52529fb8ca59944cc1a1b2f73ce4869122b876ef2c363",
+    "violations": 0
+  },
+  "data/public_loaders/sample_data/nfuq_sample_1500.parquet": {
+    "rows": 1500,
+    "sha256": "8d448b7e349ddc1153ddde35662bc33978e34e9cd09dc9d50dc36ca983db8830",
+    "violations": 0
+  },
+  "external/sample/nfuq_sample_1500.parquet": {
+    "rows": 1500,
+    "sha256": "83e6a46e79e12959b106b0304615dcca6b9dd902e93e8686819f9bb108f850d5",
+    "violations": 0
+  },
+  "external/test/by_label/Analysis/flows.parquet": {
+    "rows": 301,
+    "sha256": "afc8d2076a14eb3f6d708c454489b61506e71b72dd3ec9f3bfbbf958be1ae645",
+    "violations": 0
+  },
+  "external/test/by_label/Backdoor/flows.parquet": {
+    "rows": 6776,
+    "sha256": "51b02d373aa0957e9e279cd296475d7392068453145c8fc7f6813caa74549b23",
+    "violations": 0
+  },
+  "external/test/by_label/Benign/flows.parquet": {
+    "rows": 33352,
+    "sha256": "f32f092a264bafb1fc755e906742bc33d11a6de3d391652c4fb11bec18e672de",
+    "violations": 0
+  },
+  "external/test/by_label/Bot/flows.parquet": {
+    "rows": 12275,
+    "sha256": "089500880d2c47b6381c17533b947205a8dccb315cada0e29a110b0ccdb271b9",
+    "violations": 0
+  },
+  "external/test/by_label/Brute_Force/flows.parquet": {
+    "rows": 14595,
+    "sha256": "c24b63261cea0450409bdd7341d5fa3cf3c85d34c663099b9c5730eb740936fc",
+    "violations": 0
+  },
+  "external/test/by_label/DDoS/flows.parquet": {
+    "rows": 6751,
+    "sha256": "4732c2b9ad60e2f9495ae7f2ad42d02931ffdae5cdecd777f36cd0c641e5f851",
+    "violations": 0
+  },
+  "external/test/by_label/DoS/flows.parquet": {
+    "rows": 6756,
+    "sha256": "ac98cb0e04323d923e8f0cca8a8973f1969a0b19d475cb50dde976a9ee878620",
+    "violations": 0
+  },
+  "external/test/by_label/Exploits/flows.parquet": {
+    "rows": 4361,
+    "sha256": "59b58b38a67b861f793683152253c027c8503e480ebc6f2c4e696855af1fd940",
+    "violations": 0
+  },
+  "external/test/by_label/Fuzzers/flows.parquet": {
+    "rows": 3107,
+    "sha256": "113c27bc17b69f593b4473d2c619878bc4665fb8ad44dab24665f3b0ddd3aded",
+    "violations": 0
+  },
+  "external/test/by_label/Generic/flows.parquet": {
+    "rows": 2587,
+    "sha256": "c8f1f3276125316348403165cf7b9b17081642cf29ec2d406038fa3660ca9cb6",
+    "violations": 0
+  },
+  "external/test/by_label/Infilteration/flows.parquet": {
+    "rows": 13775,
+    "sha256": "91ed506c64a325d1981d68ec44a869b935815ce7f90f9ea1fe52a77e02bdd539",
+    "violations": 0
+  },
+  "external/test/by_label/Reconnaissance/flows.parquet": {
+    "rows": 6805,
+    "sha256": "1de2f0bbd227357e1e267cb653e386f141386503d296ae16b847e80a5bd3d400",
+    "violations": 0
+  },
+  "external/test/by_label/Shellcode/flows.parquet": {
+    "rows": 562,
+    "sha256": "7a6bee6c359aa233b59f04b93e1f0b190c0c5e5efeea1a2cf68592115480cd9e",
+    "violations": 0
+  },
+  "external/test/by_label/Theft/flows.parquet": {
+    "rows": 140,
+    "sha256": "4cb22702fb8a377a14fea6e7981815ee0d67f749e0dda0aaec67d3ce29b081bd",
+    "violations": 0
+  },
+  "external/test/by_label/Worms/flows.parquet": {
+    "rows": 73,
+    "sha256": "a2eefc4c00b4a8dc5271806fdfd2b06929e5513b62beb70443f9926fd47eaacf",
+    "violations": 0
+  },
+  "external/test/by_label/injection/flows.parquet": {
+    "rows": 6751,
+    "sha256": "448d330d3a1c100716694d1a6973be7853bd1a3b98991854ebd3d59e95c5574e",
+    "violations": 0
+  },
+  "external/test/by_label/mitm/flows.parquet": {
+    "rows": 450,
+    "sha256": "4ce64dcc70025c552c8fd58efaf7c414fa849b557f29f83ce6d53c756468192d",
+    "violations": 0
+  },
+  "external/test/by_label/password/flows.parquet": {
+    "rows": 6751,
+    "sha256": "bdaf12ed6b4b94e5898acbf4ab1c298a8650bcfa38bbca63a65f4b33969df5b8",
+    "violations": 0
+  },
+  "external/test/by_label/ransomware/flows.parquet": {
+    "rows": 1354,
+    "sha256": "df30f17dfaef88299b0cd30e33504c56c361ed39308aea5e1b1e6a768bbdf878",
+    "violations": 0
+  },
+  "external/test/by_label/scanning/flows.parquet": {
+    "rows": 6751,
+    "sha256": "15fcfefaa59826e7a44f73785ee234f1477507890bf4537ea6917d7195fc1816",
+    "violations": 0
+  },
+  "external/test/by_label/xss/flows.parquet": {
+    "rows": 6751,
+    "sha256": "319f2143894dd90c783ef3528c888f8699241f21c1a964f86d31301577407ebd",
+    "violations": 0
+  },
+  "external/test/flows_tabular.parquet": {
+    "rows": 141024,
+    "sha256": "d16845363bded7c5b416b2e23651397db1857d8867648d09a6fb852c72263c9a",
+    "violations": 0
+  },
+  "external/test/sequences_temporal/window_00/sequences.parquet": {
+    "rows": 14103,
+    "sha256": "3196337be17dd0ba496b29f69628b74605811dd866abdb61d2e300c2b478d45f",
+    "violations": 0
+  },
+  "external/test/sequences_temporal/window_01/sequences.parquet": {
+    "rows": 14102,
+    "sha256": "14db95d06043ac0fd19bafa5f8b6520cbbc80378dcc94a372ecc031ce8423709",
+    "violations": 0
+  },
+  "external/test/sequences_temporal/window_02/sequences.parquet": {
+    "rows": 14102,
+    "sha256": "f1cc3307ca45c4ea9b1c7a9e913fd8daef0f4b89d284359e68f5d0d077a2de28",
+    "violations": 0
+  },
+  "external/test/sequences_temporal/window_03/sequences.parquet": {
+    "rows": 14103,
+    "sha256": "45879c75288aad44abe0126e19202d5207de424660d7b26763a6ca76f9009691",
+    "violations": 0
+  },
+  "external/test/sequences_temporal/window_04/sequences.parquet": {
+    "rows": 14102,
+    "sha256": "c62468446e7a3c2dadf2841cac8d0f017184104343246a0fcd0f8f97e7d0d388",
+    "violations": 0
+  },
+  "external/test/sequences_temporal/window_05/sequences.parquet": {
+    "rows": 14102,
+    "sha256": "57450bd80891ceceb59c0fd4b3de59e5c2be1547a05cc1573bd3a1b8537136d7",
+    "violations": 0
+  },
+  "external/test/sequences_temporal/window_06/sequences.parquet": {
+    "rows": 14103,
+    "sha256": "cfa7df0ad35dea13f2ae6d8b780dc3aecd33fed98f2bb5bbe7f32f7b49043a49",
+    "violations": 0
+  },
+  "external/test/sequences_temporal/window_07/sequences.parquet": {
+    "rows": 14102,
+    "sha256": "f7b2c199b6248eaf4d1a8c1a70865b2b16806ec8d991835c68ec906e033f96e1",
+    "violations": 0
+  },
+  "external/test/sequences_temporal/window_08/sequences.parquet": {
+    "rows": 14102,
+    "sha256": "1a030e7bfe29c107d58d58bb0d38bffb7d78e039d5c7653491ff25112c1ac136",
+    "violations": 0
+  },
+  "external/test/sequences_temporal/window_09/sequences.parquet": {
+    "rows": 14103,
+    "sha256": "64972bc5d2478acf10ccbe4a4f9941d8f84e2f109ab6169b85fb7ccd6c280487",
+    "violations": 0
+  },
+  "external/test/unseen_attack_holdout.parquet": {
+    "rows": 1989,
+    "sha256": "3d2fc06fb47a8d57650c2bc9c60e3bf1054eab8055877cc0c1ce7b5f790c65c0",
+    "violations": 0
+  },
+  "external/train/by_label/Analysis/flows.parquet": {
+    "rows": 490,
+    "sha256": "0f67e2215f7b86b6389dd0b669b8081e49b175615dd43d0d6f9a05de4dc16a53",
+    "violations": 0
+  },
+  "external/train/by_label/Backdoor/flows.parquet": {
+    "rows": 606,
+    "sha256": "bce4d1a1716cc8e528baf6f22c5ae90f835bb926acc622eb1ab9e5a367be7abf",
+    "violations": 0
+  },
+  "external/train/by_label/Benign/flows.parquet": {
+    "rows": 104299,
+    "sha256": "c1061eddd2b9e6ee0dfc94cdf20c6ad430a5ef8d11a3fd00726dca2fba1603f4",
+    "violations": 0
+  },
+  "external/train/by_label/Bot/flows.parquet": {
+    "rows": 26950,
+    "sha256": "d5253a4a35893ea1ce3000458eb8a7ce5a0215713a5f2b1aa99212a4388089f7",
+    "violations": 0
+  },
+  "external/train/by_label/Brute_Force/flows.parquet": {
+    "rows": 25040,
+    "sha256": "cded10af57d82441a41b840ad431aee4377f69985a049e754132b23116c218e8",
+    "violations": 0
+  },
+  "external/train/by_label/DDoS/flows.parquet": {
+    "rows": 31499,
+    "sha256": "80511d9c1e52ad6469a2d7ee2f57467ed190993ae4beaea874e2f8466d2302f1",
+    "violations": 0
+  },
+  "external/train/by_label/DoS/flows.parquet": {
+    "rows": 31495,
+    "sha256": "f6f18516a2aa5efb508e60dd286cdfadf7b2ea020141e370a09399fa7e6ca19b",
+    "violations": 0
+  },
+  "external/train/by_label/Exploits/flows.parquet": {
+    "rows": 6687,
+    "sha256": "55641fb20c7e992e74a25edfae52c6899113cf7156bf2295d78ca7c8e2746a97",
+    "violations": 0
+  },
+  "external/train/by_label/Fuzzers/flows.parquet": {
+    "rows": 4755,
+    "sha256": "7ef0201008cd10fc0274179fe606781c6276f0e63a1b0adaaf7c03ca009c7abb",
+    "violations": 0
+  },
+  "external/train/by_label/Generic/flows.parquet": {
+    "rows": 3164,
+    "sha256": "6343529e687645e080a8c00aa2d556f40a7e7e2f4e24fb64e5635fd1ca0a8308",
+    "violations": 0
+  },
+  "external/train/by_label/Infilteration/flows.parquet": {
+    "rows": 25715,
+    "sha256": "4d8989986e4f9863d95dd1df6b05a35746fc5edd7a385d3b93ebcd455ad9a83f",
+    "violations": 0
+  },
+  "external/train/by_label/Reconnaissance/flows.parquet": {
+    "rows": 31455,
+    "sha256": "5cc4a66edf6fe923221544d9732a45eab760d711915f47a6989a860c7ff5304c",
+    "violations": 0
+  },
+  "external/train/by_label/Theft/flows.parquet": {
+    "rows": 650,
+    "sha256": "2b0e6bb936f0cc62b82c30402a06a6a5d62ad4fdf712f786dc49d77a71dbd04f",
+    "violations": 0
+  },
+  "external/train/by_label/injection/flows.parquet": {
+    "rows": 31499,
+    "sha256": "daa692039a73b14f6cf7e0d3a087a278bd02c13c92192add797b4b61e15ba81a",
+    "violations": 0
+  },
+  "external/train/by_label/mitm/flows.parquet": {
+    "rows": 2096,
+    "sha256": "6c29b62707a14c8764bd3eb7d2d1e05b232972c3cd78deb9eab7ac333ac798b0",
+    "violations": 0
+  },
+  "external/train/by_label/password/flows.parquet": {
+    "rows": 31499,
+    "sha256": "41a37f499469eea44033e2ad41c8f8eab4331bbf1ce140e1b4577965df72bc89",
+    "violations": 0
+  },
+  "external/train/by_label/scanning/flows.parquet": {
+    "rows": 31499,
+    "sha256": "6907236419e8f04b58fd6229db994a6156f5bff657db5eb626b9de6added3833",
+    "violations": 0
+  },
+  "external/train/by_label/xss/flows.parquet": {
+    "rows": 31499,
+    "sha256": "8fd04e36e10612881fa68dddfb47196de9a5b896226ffc2268f2d17ced51ece5",
+    "violations": 0
+  },
+  "external/train/flows_tabular.parquet": {
+    "rows": 420897,
+    "sha256": "32f060c0061e1e60ed9ff8ff57a5209f58e4044a6ccc687cf9397117274a39cb",
+    "violations": 0
+  },
+  "external/train/sequences_temporal/window_00/sequences.parquet": {
+    "rows": 42090,
+    "sha256": "6705c7cb09d6cf4155f61b1a77a447ee4c1d21b3ef3d24c00cb4451594c7a35b",
+    "violations": 0
+  },
+  "external/train/sequences_temporal/window_01/sequences.parquet": {
+    "rows": 42090,
+    "sha256": "a23bd0c4ef4dafc8c66c6a92b3cabd4bc3eefbf6439f65b9e6fcb75dc9a8fefe",
+    "violations": 0
+  },
+  "external/train/sequences_temporal/window_02/sequences.parquet": {
+    "rows": 42089,
+    "sha256": "1da407ca4196e7bd41bb429d0ec6f7cf2c58bd95f42662b7c91a05ae94087027",
+    "violations": 0
+  },
+  "external/train/sequences_temporal/window_03/sequences.parquet": {
+    "rows": 42090,
+    "sha256": "f1877d13f6b5bc3e01d5cad8b1efbf8306802854ca1b015448ac1197ad878036",
+    "violations": 0
+  },
+  "external/train/sequences_temporal/window_04/sequences.parquet": {
+    "rows": 42090,
+    "sha256": "e8eec457e6a013f097e903f2d671743c8ff5ed3ca530985430176ed93af329a1",
+    "violations": 0
+  },
+  "external/train/sequences_temporal/window_05/sequences.parquet": {
+    "rows": 42089,
+    "sha256": "f248c62a3fe2d9541f12ad8e92f5fb02299e86b9f465ad79d75dfc61bd4d95a0",
+    "violations": 0
+  },
+  "external/train/sequences_temporal/window_06/sequences.parquet": {
+    "rows": 42090,
+    "sha256": "f4862bf7a0bc41c097716014512745a49f4a56167c16e1826cb5bbff56eed618",
+    "violations": 0
+  },
+  "external/train/sequences_temporal/window_07/sequences.parquet": {
+    "rows": 42089,
+    "sha256": "e10b04a2ce0c31e0bb1f49aa843c06f06f78284ccf93e4a6fad1baa9ef244496",
+    "violations": 0
+  },
+  "external/train/sequences_temporal/window_08/sequences.parquet": {
+    "rows": 42090,
+    "sha256": "3b9db410976d34d1f402b1b0d6e30af9938ccb7c04e17d4a3787d012690140af",
+    "violations": 0
+  },
+  "external/train/sequences_temporal/window_09/sequences.parquet": {
+    "rows": 42090,
+    "sha256": "de241345421f22e469b16abda7a2926a4e94220704d44230d415922594237649",
+    "violations": 0
+  },
+  "external/val/by_label/Analysis/flows.parquet": {
+    "rows": 105,
+    "sha256": "074b0453ff2a9f88ddaed1a3555b551251de7025f4e81257765accc300171cab",
+    "violations": 0
+  },
+  "external/val/by_label/Backdoor/flows.parquet": {
+    "rows": 129,
+    "sha256": "33e5d9ef3e2019a5db2eed6864d28b595891471000d27b0fd1d937af6a323bfd",
+    "violations": 0
+  },
+  "external/val/by_label/Benign/flows.parquet": {
+    "rows": 22349,
+    "sha256": "b9a1d0edfc8c41be2cf3285a8ebfcff3b8fc93802b844d5e414f2e8e21d387ed",
+    "violations": 0
+  },
+  "external/val/by_label/Bot/flows.parquet": {
+    "rows": 5775,
+    "sha256": "a29c4940c86ee3944e93153dd5cfa1214229d8e63089041608ef13b1a2797958",
+    "violations": 0
+  },
+  "external/val/by_label/Brute_Force/flows.parquet": {
+    "rows": 5365,
+    "sha256": "1994f59100edd4913137d98e69337c16fe8a61d5d80148414969d63f50db25eb",
+    "violations": 0
+  },
+  "external/val/by_label/DDoS/flows.parquet": {
+    "rows": 6750,
+    "sha256": "a0335f5b2809fd339b2c1f6a0f40669da2c5f50bc6e57aa1a9ce9b9d4638395c",
+    "violations": 0
+  },
+  "external/val/by_label/DoS/flows.parquet": {
+    "rows": 6749,
+    "sha256": "1c92249348d02c51c645a5a8ba0da0d3aa5407774def2185454ac310f408cbf8",
+    "violations": 0
+  },
+  "external/val/by_label/Exploits/flows.parquet": {
+    "rows": 1432,
+    "sha256": "2071ebd2b425ebdeaa9c2b752f94f314e4d24012e98fefd05d99b7fb9f1b867a",
+    "violations": 0
+  },
+  "external/val/by_label/Fuzzers/flows.parquet": {
+    "rows": 1018,
+    "sha256": "06ed6ba0af5342c1d12528e296775f88eaaa86471c2595db2154b690d2e74960",
+    "violations": 0
+  },
+  "external/val/by_label/Generic/flows.parquet": {
+    "rows": 678,
+    "sha256": "a387dcbe9ae080e23391851af9be9319d047d80b80571ae6428e7c0e6587d967",
+    "violations": 0
+  },
+  "external/val/by_label/Infilteration/flows.parquet": {
+    "rows": 5510,
+    "sha256": "b2057d0e20ddabfcf901819b98872f3a5862302f5208c997ea91dfb5417df32c",
+    "violations": 0
+  },
+  "external/val/by_label/Reconnaissance/flows.parquet": {
+    "rows": 6740,
+    "sha256": "a709e00579d5ce4068b24bb2927c9b905f521eb6ab32c235dc7a749e09211b17",
+    "violations": 0
+  },
+  "external/val/by_label/Theft/flows.parquet": {
+    "rows": 139,
+    "sha256": "d02280d94f03e3829369a1eddbe3eca5f842bd99e579ad8b65ec5d265fbe7255",
+    "violations": 0
+  },
+  "external/val/by_label/injection/flows.parquet": {
+    "rows": 6750,
+    "sha256": "6dc67ef65b65c0c761314691f89cf6b45d32a0a52ba5f9cb16dae57e0b293596",
+    "violations": 0
+  },
+  "external/val/by_label/mitm/flows.parquet": {
+    "rows": 449,
+    "sha256": "c3ce49171cdc1a3f795c227195ce2c3467315dff833cf882e94ab073ca8d1fd1",
+    "violations": 0
+  },
+  "external/val/by_label/password/flows.parquet": {
+    "rows": 6750,
+    "sha256": "6e0ec4d28833ad543513234bbb3539056be918e2c7991ca71d26bb6e751ba275",
+    "violations": 0
+  },
+  "external/val/by_label/scanning/flows.parquet": {
+    "rows": 6750,
+    "sha256": "1c0a037f2dc7499bac1c76426d12fd724fae5ecb136fa8ff78d5ee9d573aa52b",
+    "violations": 0
+  },
+  "external/val/by_label/xss/flows.parquet": {
+    "rows": 6750,
+    "sha256": "0a1c5de68f06b534b1a38ae96aa543aa70445073c33ea7665c7cd6758b0431f3",
+    "violations": 0
+  },
+  "external/val/flows_tabular.parquet": {
+    "rows": 90188,
+    "sha256": "094b63ddc02ca47361b36b4b26de188c55bd056f8db863b90d831c710652082e",
+    "violations": 0
+  },
+  "external/val/sequences_temporal/window_00/sequences.parquet": {
+    "rows": 9019,
+    "sha256": "1476fddb945faac9f5680fc5e3b1fd698f979a2fd5e695a4c1d5098b8131a02b",
+    "violations": 0
+  },
+  "external/val/sequences_temporal/window_01/sequences.parquet": {
+    "rows": 9019,
+    "sha256": "b2df39afe090670c1477e4b6e63b09fc4b21db7d9aae0d297cc7d3e41a75b2ac",
+    "violations": 0
+  },
+  "external/val/sequences_temporal/window_02/sequences.parquet": {
+    "rows": 9019,
+    "sha256": "f7bdf032c6f6e201b41b67adc86f8babbe9c1a6b226fee4fcbb904a876d0dfbe",
+    "violations": 0
+  },
+  "external/val/sequences_temporal/window_03/sequences.parquet": {
+    "rows": 9018,
+    "sha256": "5c6204556a1caaa4b8b69de16adcde022de740e91cfd2cf185970343fa2bd4bf",
+    "violations": 0
+  },
+  "external/val/sequences_temporal/window_04/sequences.parquet": {
+    "rows": 9019,
+    "sha256": "5f7023f78859512c862e2418d8718d6be0105dd1e6f6b9ae59d8bc6d95c0b0f4",
+    "violations": 0
+  },
+  "external/val/sequences_temporal/window_05/sequences.parquet": {
+    "rows": 9019,
+    "sha256": "09163b57b6210f4668015810bbf25bd97a271e0484592b0689d7299478de1f4f",
+    "violations": 0
+  },
+  "external/val/sequences_temporal/window_06/sequences.parquet": {
+    "rows": 9018,
+    "sha256": "ec23855dd3c7ec004be86113a9138fe7aaa52c9a81ec9bf846935d43c81218ec",
+    "violations": 0
+  },
+  "external/val/sequences_temporal/window_07/sequences.parquet": {
+    "rows": 9019,
+    "sha256": "90d80515bbae07931556c5cdc404c0dcf57b116e3b327cd09d88e1201ffcba6d",
+    "violations": 0
+  },
+  "external/val/sequences_temporal/window_08/sequences.parquet": {
+    "rows": 9019,
+    "sha256": "86036b6ba8627f02d63cf9147ce8fb84b7d47bee0948d93d2fa45de393c21ce9",
+    "violations": 0
+  },
+  "external/val/sequences_temporal/window_09/sequences.parquet": {
+    "rows": 9019,
+    "sha256": "c2f8033c981dc7cd8e221250b4f0de2075e55c236200869fc00b0af14d2c74e9",
+    "violations": 0
+  }
+}

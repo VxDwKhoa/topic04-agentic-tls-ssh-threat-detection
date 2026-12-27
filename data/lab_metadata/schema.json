@@ -4,7 +4,7 @@
   "label_version": "1.0.0",
   "generated_at_utc": "2026-12-02T21:01:56Z",
   "policy": "STRICT_NO_RAW_L7_PAYLOAD",
-  "sensors_config_status": "sensors/local.zeek pending teammate handoff",
+  "sensors_config_status": "sensors/local.zeek (reference profile, historical capture settings unverified)",
   "num_rows": 2847,
   "num_columns": 81,
   "feature_groups": {
@@ -939,7 +939,7 @@
     "ssl.json": "54406e20e36feb0135d5e4310bf209b0d5462ca0e706c29437b763acbf798650",
     "x509.json": "7719cceffc21dd749f1d4004d695bf78265c7b1ef12444f9be56dcca71c0610c",
     "ssh.json": "3317fd592eea1d94d614ca6ab08bfe5e1c555b3ddbd450a89ac1700286736762",
-    "scenario_manifest.csv": "9e9539a6a5f511d437297d0fbb9a913942eb1f8a403d2abae5f6cca5ff130ea2",
+    "scenario_manifest.csv": "8df46dfd80a41bb24dc52529fb8ca59944cc1a1b2f73ce4869122b876ef2c363",
     "zeek_lab_metadata_v1.parquet": "2353433e1568c620d828115eee57ea5b30f4e23c892ffcd13a702b1904f76834"
   },
   "exported_parquet": {

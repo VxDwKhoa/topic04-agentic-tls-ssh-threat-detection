@@ -57,7 +57,6 @@ DEPRECATED_TLS_VERSIONS = frozenset(
 )
 LEGACY_SSH_KEX = frozenset(
     {
-        "diffie-hellman-group14-sha256",
         "diffie-hellman-group14-sha1",
         "diffie-hellman-group1-sha1",
         "diffie-hellman-group-exchange-sha1",
@@ -245,7 +244,8 @@ class ZeekRulesBaseline:
 
                 # Low-jitter periodic beaconing hint (L4 timing)
                 gap_std = _safe_float(getattr(row, "recent_session_gap_std_s", -1.0), default=-1.0)
-                if 0.0 <= gap_std < 0.05 and sess_rate >= 1.0:
+                window_std = _safe_float(getattr(row, "recent_window_gap_std_s", -1.0), default=-1.0)
+                if (0.0 <= gap_std < 0.05 and sess_rate >= 1.0) or 0 <= window_std < 0.05:
                     score = max(score, 0.58)
                     reasons.append("RULE_L4_LOW_JITTER_PERIODIC_TIMING")
 

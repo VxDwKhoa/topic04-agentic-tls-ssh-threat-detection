@@ -340,9 +340,11 @@ def test_full_split_class_and_row_invariants_via_dataloader(
     splits = loader.load_tabular_splits(max_train_rows=5000)
 
     assert 0 < len(splits["train"]) <= 5000
-    assert len(splits["val"]) == 91230
-    assert len(splits["test"]) == 135108
-    assert len(splits["unseen_holdout"]) == 635
+    stats = json.loads((local_dataset_dir / "metadata_manifest.json").read_text())["split_summary"]
+    assert stats["train_rows"] + stats["val_rows"] + stats["test_rows"] == 652109
+    assert len(splits["val"]) == stats["val_rows"]
+    assert len(splits["test"]) == stats["test_rows"]
+    assert len(splits["unseen_holdout"]) == 1989
     assert "Shellcode" not in set(splits["train"]["attack_family"])
     assert "Worms" not in set(splits["train"]["attack_family"])
     assert "Shellcode" not in set(splits["val"]["attack_family"])
@@ -358,9 +360,9 @@ def test_unseen_attack_holdout_contains_only_unseen_families(local_dataset_dir: 
     assert unseen_path.exists(), f"Missing unseen holdout parquet: {unseen_path}"
     df_unseen = pd.read_parquet(unseen_path)
 
-    assert len(df_unseen) == 635
+    assert len(df_unseen) == 1989
     assert set(df_unseen["label"].unique()) == {1}
-    assert df_unseen["attack_family"].value_counts().to_dict() == {"Shellcode": 562, "Worms": 73}
+    assert df_unseen["attack_family"].value_counts().to_dict() == {"Shellcode": 562, "Worms": 73, "ransomware": 1354}
 
 
 def test_nfuq_dataloader_temporal_sequence_split_integrity(

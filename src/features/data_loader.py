@@ -59,7 +59,7 @@ L3_L4_FEATURE_COLUMNS: Tuple[str, ...] = (
     "pkts_ratio",
 )
 
-UNSEEN_ATTACK_FAMILIES: FrozenSet[str] = frozenset({"Worms", "Shellcode", "Ransomware"})
+UNSEEN_ATTACK_FAMILIES: FrozenSet[str] = frozenset({"Worms", "Shellcode", "Ransomware", "ransomware"})
 
 REQUIRED_METADATA_COLUMNS: Tuple[str, ...] = (
     "flow_order_id",
@@ -186,7 +186,7 @@ class NFUQDataLoader:
         4. Combine test_known + unseen sorted by flow_order_id for df_test.
         """
         if "attack_family" in df_raw.columns:
-            unseen_mask = df_raw["attack_family"].astype(str).isin(UNSEEN_ATTACK_FAMILIES)
+            unseen_mask = df_raw["attack_family"].astype(str).str.strip().str.casefold().isin({v.casefold() for v in UNSEEN_ATTACK_FAMILIES})
         else:
             unseen_mask = pd.Series(False, index=df_raw.index)
 
@@ -247,7 +247,7 @@ class NFUQDataLoader:
                 df_unseen = pd.read_parquet(unseen_path)
             elif "attack_family" in df_test.columns:
                 df_unseen = df_test[
-                    df_test["attack_family"].astype(str).isin(UNSEEN_ATTACK_FAMILIES)
+                    df_test["attack_family"].astype(str).str.strip().str.casefold().isin({v.casefold() for v in UNSEEN_ATTACK_FAMILIES})
                 ].copy()
             else:
                 df_unseen = df_test.iloc[0:0].copy()

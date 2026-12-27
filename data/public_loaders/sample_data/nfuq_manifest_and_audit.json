@@ -274,11 +274,11 @@
       "std": 644.6659255336588
     },
     "src_to_dst_second_bytes": {
-      "mean": Infinity,
+      "mean": null,
       "std": 1.0
     },
     "dst_to_src_second_bytes": {
-      "mean": Infinity,
+      "mean": null,
       "std": 1.0
     },
     "retransmitted_in_bytes": {

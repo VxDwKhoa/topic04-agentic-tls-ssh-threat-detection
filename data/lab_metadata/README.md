@@ -2,13 +2,13 @@
 
 Documentation for the packaged Zeek Lab metadata dataset, privacy audit, canonical Topic 04 schema mapping, and leak-free Temporal + Host Holdout split under **Topic 04 (NT219 / NT2205)**.
 
-> **Sensor Configuration Status (`sensors/local.zeek`):** `sensors/local.zeek` is **pending teammate handoff** (`sensors/` currently contains only `.gitkeep`). No sensor capture configuration has been fabricated in this repository; once the teammate provides `local.zeek`, it will be placed in `sensors/local.zeek`.
+> The reference profile in `sensors/local.zeek` is available. Historical capture settings are unverified. See [reproduction notes](../../report/FINAL.md).
 
 ---
 
 ## 1. Dataset Provenance & Raw Log / Join Integrity Audit
 
-All 5 raw source artifacts were copied unmodified from `D:\Crypto\dataset\dataset\` into the Section 22 repository layout and verified byte-for-byte via SHA-256:
+Hashes below cover the four JSON files and the Git LF-normalized manifest.
 
 | Artifact | Repo Path | Size (bytes) | Records | SHA-256 |
 |---|---|---:|---:|---|
@@ -16,7 +16,7 @@ All 5 raw source artifacts were copied unmodified from `D:\Crypto\dataset\datase
 | `ssl.json` | `data/lab_metadata/ssl.json` | 391,709 | 1,669 | `54406e20e36feb0135d5e4310bf209b0d5462ca0e706c29437b763acbf798650` |
 | `x509.json` | `data/lab_metadata/x509.json` | 128,059 | 480 | `7719cceffc21dd749f1d4004d695bf78265c7b1ef12444f9be56dcca71c0610c` |
 | `ssh.json` | `data/lab_metadata/ssh.json` | 179,731 | 873 | `3317fd592eea1d94d614ca6ab08bfe5e1c555b3ddbd450a89ac1700286736762` |
-| `scenario_manifest.csv` | `data/manifests/scenario_manifest.csv` | 1,382,012 | 2,847 (× 54 cols) | `9e9539a6a5f511d437297d0fbb9a913942eb1f8a403d2abae5f6cca5ff130ea2` |
+| `scenario_manifest.csv` | `data/manifests/scenario_manifest.csv` | 1,379,164 | 2,847 (× 54 cols) | `8df46dfd80a41bb24dc52529fb8ca59944cc1a1b2f73ce4869122b876ef2c363` |
 
 ### Join & Reconciliation Audit Findings (`src/features/zeek_lab_loader.py`)
 - **Format:** All 4 Zeek `.json` logs are JSON arrays (`[...]`), parsed cleanly with JSONL fallback support (`0` parse errors).

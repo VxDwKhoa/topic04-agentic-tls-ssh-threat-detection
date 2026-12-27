@@ -57,7 +57,7 @@ DEPRECATED_TLS_VERSIONS: FrozenSet[str] = frozenset(
 UNTRUSTED_CERT_STATUSES: FrozenSet[str] = frozenset(
     {"expired", "self_signed", "revoked", "untrusted"}
 )
-WEAK_SSH_KEX_MARKERS: Tuple[str, ...] = ("legacy", "sha1", "group1", "weak")
+WEAK_SSH_KEX_MARKERS: Tuple[str, ...] = ("legacy", "sha1", "group1-", "weak")
 
 NodeType = Literal[
     "incident",
@@ -737,6 +737,6 @@ def flow_is_cr04(flow: FlowEvidence) -> bool:
         "RULE_CR04_WEAK_SSH_KEX" in flow.active_reason_codes
         or (
             flow.ssh_kex_class is not None
-            and any(w in flow.ssh_kex_class.strip().lower() for w in WEAK_SSH_KEX_MARKERS)
+            and (flow.ssh_kex_class.lower() == "group1" or any(w in flow.ssh_kex_class.strip().lower() for w in WEAK_SSH_KEX_MARKERS))
         )
     )

@@ -1361,7 +1361,7 @@ class ZeekLabLoader:
                 "label_version": meta["label_version"],
                 "generated_at_utc": meta["generated_at_utc"],
                 "policy": "STRICT_NO_RAW_L7_PAYLOAD",
-                "sensors_config_status": "sensors/local.zeek pending teammate handoff",
+                "sensors_config_status": "sensors/local.zeek (reference profile, historical capture settings unverified)",
                 "num_rows": int(len(df)),
                 "num_columns": int(len(df.columns)),
                 "feature_groups": {

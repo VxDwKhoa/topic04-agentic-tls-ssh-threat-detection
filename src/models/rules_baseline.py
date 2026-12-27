@@ -131,7 +131,7 @@ class RulesBaselineModel(BaseThreatModel):
 
         if "ssh_kex_class" in df.columns:
             ssh_kex = df["ssh_kex_class"].astype(str).str.lower()
-            r_kex = ssh_kex.str.contains("legacy|sha1|group1|weak", na=False).to_numpy()
+            r_kex = ssh_kex.str.contains("legacy|sha1|group1(?![0-9])|weak", na=False).to_numpy()
             scores += np.where(r_kex, 0.55, 0.0)
             for idx in np.flatnonzero(r_kex):
                 reasons[idx].append("RULE_CR04_WEAK_SSH_KEX")

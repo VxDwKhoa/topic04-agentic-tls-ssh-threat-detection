@@ -2,6 +2,27 @@
 
 Course: **NT219 / NT2205 — Cryptography and Applications**
 
+## Bản chạy cuối kỳ trên CPU
+
+[Báo cáo và checklist](report/FINAL.md) · [Model cards](report/MODEL_CARDS.md) · [Một incident đầy đủ](report/final/example.json)
+
+Chạy từ gốc repo bằng Python 3.10 trên Linux. Môi trường Windows có thể dùng WSL.
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install torch==2.14.1+cpu --index-url https://download.pytorch.org/whl/cpu
+python -m pip install -r requirements-lock.txt
+python -m src.features.generate_lab
+python -m src.evaluation.final_demo
+python -m src.evaluation.release_experiments
+python -m pytest -q -rs
+```
+
+Demo huấn luyện từ dữ liệu kèm repo và không cần API key. Đọc `build/final/summary.json` và `incidents.json` để xem lần chạy mới. `release.joblib` chứa model, cột mã hóa, ngưỡng và rules. Chỉ mở checkpoint do chính mình tạo. Phần thử nghiệm bổ sung xuất `experiments.json` và `response.json`. Các file `report/week*` là kết quả lịch sử. Dùng `report/final/` để đối chiếu bản này.
+
+Để tái tạo tập NF-UQ lớn, đọc [hướng dẫn nguồn và quyền sử dụng](data/public_loaders/README.md). Bộ này độc lập với demo Zeek. Lệnh replay lịch sử cần chỉ định rõ `python -m src.response.demo_end_to_end --week9-report report/week9_incident_evidence_graphs.json`.
+
 ## 1. Core Principles & Non-Negotiables
 - **No Raw Layer-7 Application Payload (`SR-01`, `CR-06`)**: Strictly operates on L3/L4 flow metadata and L5/L6 cryptographic/session handshake metadata (TLS 1.3, X.509, SSH). Enforced via [`data/schemas/schema_allowlist.json`](data/schemas/schema_allowlist.json).
 - **End-to-End Reasoning Chain**:
@@ -31,7 +52,7 @@ flowchart TD
     end
 
     subgraph Z4["ZONE 4: Detection & Agentic Hunting"]
-        DET["Rules + Tabular ML (XGBoost) + Sequence/Anomaly Models"]
+        DET["Rules + Tabular ML (Random Forest) + Sequence/Anomaly Models"]
         AGENT["Threat-Hunting AI Agent + Evidence Graph + MITRE ATT&CK"]
         FS --> DET --> AGENT
     end
@@ -57,7 +78,7 @@ topic04-agentic-tls-ssh-threat-detection/
 │   └── schemas/              # schema_allowlist.json + privacy validator
 ├── sensors/                  # Zeek/Suricata metadata configs
 ├── src/
-│   ├── features/             # metadata extraction & fingerprinting (JA4/HASSH)
+│   ├── features/             # flow and handshake features
 │   ├── models/               # tabular/anomaly/sequence/graph
 │   ├── hunting/              # evidence graph + ATT&CK retrieval
 │   ├── agent/                # policy guard, planner, verifier

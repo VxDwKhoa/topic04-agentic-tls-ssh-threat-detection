@@ -142,10 +142,10 @@ class PathResolver:
         if KAGGLE_WORKING_DIR.exists():
             return KAGGLE_CHECKPOINT_DIR
 
-        if repo_root is not None and (repo_root.parent / "Notebook").exists():
+        if repo_root is not None:
             return repo_root.parent / "Notebook" / "Checkpoint"
 
-        if LOCAL_FALLBACK_CHECKPOINT_DIR.parent.exists():
+        if LOCAL_FALLBACK_CHECKPOINT_DIR.is_absolute() and LOCAL_FALLBACK_CHECKPOINT_DIR.parent.exists():
             return LOCAL_FALLBACK_CHECKPOINT_DIR
 
         return Path.cwd() / "Checkpoint"
@@ -215,6 +215,7 @@ class PathResolver:
                 # 3b. Local full dataset
                 local_candidates = []
                 if repo_root is not None:
+                    local_candidates.append(repo_root / "build" / "nfuq")
                     local_candidates.append(repo_root.parent / "NF-UQ-NIDS-v2")
                 if LOCAL_FALLBACK_DATASET_DIR not in local_candidates:
                     local_candidates.append(LOCAL_FALLBACK_DATASET_DIR)
@@ -303,7 +304,7 @@ def get_environment_info() -> Dict[str, str]:
 
     return {
         "python": sys.version.split()[0],
-        "platform": platform.platform(),
+        "platform": f"{platform.system()}-{platform.machine()}",
         "numpy": str(np.__version__),
         "pandas": str(pd.__version__),
         "pyarrow": str(pyarrow.__version__),

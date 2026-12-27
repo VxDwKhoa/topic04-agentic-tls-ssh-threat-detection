@@ -137,7 +137,7 @@ def test_scenario_4_unseen_attack_hunting_workflow_shellcode_worms(
     df_test_benign = splits["test"][splits["test"]["label"] == 0].head(1000)
     df_unseen = splits["unseen_holdout"]
 
-    assert set(df_unseen["attack_family"].unique()) == {"Shellcode", "Worms"}
+    assert set(df_unseen["attack_family"].unique()) == {"Shellcode", "Worms", "ransomware"}
     assert len(df_test_benign) == 1000
 
     transformer = transforms_mod.FlowFeatureTransformer().fit(df_train)

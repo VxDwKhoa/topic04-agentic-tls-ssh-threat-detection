@@ -161,17 +161,8 @@ class EndToEndDemoRunner:
             ckpt_root = self.repo_root.parent / "Notebook" / "Checkpoint"
 
         if not Path(ckpt_root).is_dir():
-            # Fallback to Week 9 saved report if external checkpoints are absent
-            fallback_report = self.repo_root / "report" / "week9_incident_evidence_graphs.json"
-            if fallback_report.is_file():
-                with open(fallback_report, "r", encoding="utf-8") as f:
-                    data = json.load(f)
-                incidents = list(data.get("incidents", []))
-                if max_incidents > 0:
-                    incidents = incidents[:max_incidents]
-                return incidents, f"week9_report_fallback:{fallback_report}"
             raise FileNotFoundError(
-                f"Checkpoint directory not found at '{ckpt_root}' and no Week 9 fallback report exists."
+                f"Checkpoint directory not found at '{ckpt_root}' Use --week9-report explicitly for replay."
             )
 
         adapter = Week8ScoringAdapter.from_checkpoint_root(ckpt_root, device="cpu")

@@ -1,0 +1,244 @@
+{
+  "seed": 42,
+  "python": "3.10.12",
+  "sklearn": "1.7.2",
+  "versions": {
+    "rule": "ZeekRulesBaseline-v2",
+    "classifier": "release-rf-v1",
+    "fusion": "release-v1"
+  },
+  "audit": {
+    "data/lab_metadata/conn.json": {
+      "rows": 2848,
+      "sha256": "4bfe94824444d0f38f892a88ef9dc2f31b855f696c3b2e836fbdd7a190ab395b",
+      "violations": 0
+    },
+    "data/lab_metadata/ssh.json": {
+      "rows": 873,
+      "sha256": "3317fd592eea1d94d614ca6ab08bfe5e1c555b3ddbd450a89ac1700286736762",
+      "violations": 0
+    },
+    "data/lab_metadata/ssl.json": {
+      "rows": 1669,
+      "sha256": "54406e20e36feb0135d5e4310bf209b0d5462ca0e706c29437b763acbf798650",
+      "violations": 0
+    },
+    "data/lab_metadata/x509.json": {
+      "rows": 480,
+      "sha256": "7719cceffc21dd749f1d4004d695bf78265c7b1ef12444f9be56dcca71c0610c",
+      "violations": 0
+    },
+    "data/lab_metadata/zeek_lab_metadata_v1.parquet": {
+      "rows": 2847,
+      "sha256": "2353433e1568c620d828115eee57ea5b30f4e23c892ffcd13a702b1904f76834",
+      "violations": 0
+    },
+    "data/manifests/scenario_manifest.csv": {
+      "rows": 2847,
+      "sha256": "8df46dfd80a41bb24dc52529fb8ca59944cc1a1b2f73ce4869122b876ef2c363",
+      "violations": 0
+    },
+    "data/public_loaders/sample_data/nfuq_sample_1500.parquet": {
+      "rows": 1500,
+      "sha256": "8d448b7e349ddc1153ddde35662bc33978e34e9cd09dc9d50dc36ca983db8830",
+      "violations": 0
+    }
+  },
+  "metrics": {
+    "flow": {
+      "n": 373,
+      "threshold": 0.36,
+      "tn": 231,
+      "fp": 21,
+      "fn": 4,
+      "tp": 117,
+      "macro_f1": 0.9260701006080883,
+      "f1": 0.9034749034749034,
+      "average_precision": 0.9607319694529978,
+      "brier": 0.04918586994177312,
+      "fpr": 0.08333333333333333,
+      "fp_per_1000": 56.30026809651474
+    },
+    "session_context": {
+      "n": 373,
+      "threshold": 0.38,
+      "tn": 222,
+      "fp": 30,
+      "fn": 7,
+      "tp": 114,
+      "macro_f1": 0.8917271407837446,
+      "f1": 0.8603773584905661,
+      "average_precision": 0.9323506630267887,
+      "brier": 0.06810613384242933,
+      "fpr": 0.11904761904761904,
+      "fp_per_1000": 80.42895442359249
+    },
+    "combined": {
+      "n": 373,
+      "threshold": 0.5,
+      "tn": 242,
+      "fp": 10,
+      "fn": 5,
+      "tp": 116,
+      "macro_f1": 0.9546055674101239,
+      "f1": 0.9392712550607287,
+      "average_precision": 0.972544597475357,
+      "brier": 0.037507956385910625,
+      "fpr": 0.03968253968253968,
+      "fp_per_1000": 26.80965147453083
+    },
+    "release": {
+      "n": 373,
+      "threshold": 0.46,
+      "tn": 242,
+      "fp": 10,
+      "fn": 5,
+      "tp": 116,
+      "macro_f1": 0.9546055674101239,
+      "f1": 0.9392712550607287,
+      "average_precision": 0.9708265304977715,
+      "brier": 0.0459675204790427,
+      "fpr": 0.03968253968253968,
+      "fp_per_1000": 26.80965147453083
+    },
+    "strict_time": {
+      "n": 2284,
+      "threshold": 0.57,
+      "tn": 172,
+      "fp": 1550,
+      "fn": 39,
+      "tp": 523,
+      "macro_f1": 0.28746283220328833,
+      "f1": 0.3969639468690702,
+      "average_precision": 0.49500521069609843,
+      "brier": 0.3777817305513797,
+      "fpr": 0.9001161440185831,
+      "fp_per_1000": 678.6339754816112
+    }
+  },
+  "unseen": {
+    "aitm_fixture": {
+      "n": 267,
+      "threshold": 0.5721498697792049,
+      "tn": 238,
+      "fp": 14,
+      "fn": 15,
+      "tp": 0,
+      "macro_f1": 0.47128712871287126,
+      "f1": 0.0,
+      "average_precision": 0.05423242253314053,
+      "fpr": 0.05555555555555555,
+      "fp_per_1000": 52.43445692883895,
+      "recall": 0.0
+    },
+    "cert_identity_anomaly": {
+      "n": 267,
+      "threshold": 0.5721498697792049,
+      "tn": 238,
+      "fp": 14,
+      "fn": 11,
+      "tp": 4,
+      "macro_f1": 0.596262021411722,
+      "f1": 0.24242424242424243,
+      "average_precision": 0.2834992008689617,
+      "fpr": 0.05555555555555555,
+      "fp_per_1000": 52.43445692883895,
+      "recall": 0.26666666666666666
+    },
+    "encrypted_beacon": {
+      "n": 267,
+      "threshold": 0.5721498697792049,
+      "tn": 238,
+      "fp": 14,
+      "fn": 12,
+      "tp": 3,
+      "macro_f1": 0.5678535856573705,
+      "f1": 0.1875,
+      "average_precision": 0.20109070056479622,
+      "fpr": 0.05555555555555555,
+      "fp_per_1000": 52.43445692883895,
+      "recall": 0.2
+    },
+    "scan/dos_context": {
+      "n": 272,
+      "threshold": 0.5721498697792049,
+      "tn": 238,
+      "fp": 14,
+      "fn": 20,
+      "tp": 0,
+      "macro_f1": 0.4666666666666667,
+      "f1": 0.0,
+      "average_precision": 0.13347374191892747,
+      "fpr": 0.05555555555555555,
+      "fp_per_1000": 51.470588235294116,
+      "recall": 0.0
+    },
+    "ssh_bruteforce_behavior": {
+      "n": 267,
+      "threshold": 0.5721498697792049,
+      "tn": 238,
+      "fp": 14,
+      "fn": 12,
+      "tp": 3,
+      "macro_f1": 0.5678535856573705,
+      "f1": 0.1875,
+      "average_precision": 0.21316250504073,
+      "fpr": 0.05555555555555555,
+      "fp_per_1000": 52.43445692883895,
+      "recall": 0.2
+    },
+    "ssh_crypto_policy_violation": {
+      "n": 260,
+      "threshold": 0.5721498697792049,
+      "tn": 238,
+      "fp": 14,
+      "fn": 7,
+      "tp": 1,
+      "macro_f1": 0.5223515003061849,
+      "f1": 0.08695652173913043,
+      "average_precision": 0.12711298821017772,
+      "fpr": 0.05555555555555555,
+      "fp_per_1000": 53.84615384615385,
+      "recall": 0.125
+    },
+    "ssh_new_path": {
+      "n": 270,
+      "threshold": 0.5721498697792049,
+      "tn": 238,
+      "fp": 14,
+      "fn": 12,
+      "tp": 6,
+      "macro_f1": 0.6319983224994759,
+      "f1": 0.3157894736842105,
+      "average_precision": 0.23105002406903621,
+      "fpr": 0.05555555555555555,
+      "fp_per_1000": 51.851851851851855,
+      "recall": 0.3333333333333333
+    },
+    "tls_policy_violation": {
+      "n": 267,
+      "threshold": 0.5721498697792049,
+      "tn": 238,
+      "fp": 14,
+      "fn": 12,
+      "tp": 3,
+      "macro_f1": 0.5678535856573705,
+      "f1": 0.1875,
+      "average_precision": 0.2403635308529531,
+      "fpr": 0.05555555555555555,
+      "fp_per_1000": 52.43445692883895,
+      "recall": 0.2
+    }
+  },
+  "incidents": 37,
+  "retested": 18,
+  "mappings": 9,
+  "grounded": 9,
+  "candidate_matches": 9,
+  "mapped": 9,
+  "follow_up": {
+    "alerts_persist": 13,
+    "no_alert_in_next_window": 5
+  },
+  "mapped_with_follow_up": 2
+}

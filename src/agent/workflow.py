@@ -37,6 +37,7 @@ from src.hunting.evidence_graph import EvidenceGraphBuilder
 from src.hunting.mitre_mapper import EvidenceGroundedMitreMapper
 from src.hunting.pipeline import ThreatHuntingPipeline, Week8ScoringAdapter
 from src.hunting.schemas import (
+    flow_is_cr01, flow_is_cr02,
     DEPRECATED_TLS_VERSIONS,
     UNTRUSTED_CERT_STATUSES,
     WEAK_SSH_KEX_MARKERS,
@@ -249,7 +250,7 @@ class ThreatHuntingAgent:
         cr03_ech_present = bool(l5.get("ech_observed_any", False))
         cr04_weak_ssh = bool(
             "RULE_CR04_WEAK_SSH_KEX" in active
-            or any(any(w in k for w in WEAK_SSH_KEX_MARKERS) for k in ssh_kex)
+            or any(k == "group1" or any(w in k for w in WEAK_SSH_KEX_MARKERS) for k in ssh_kex)
         )
 
         has_ja4 = bool(l5.get("ja4_fingerprints"))
@@ -689,26 +690,12 @@ class ThreatHuntingAgent:
                 if "RULE_CR04_WEAK_SSH_KEX" in active
                 else "CR-04_weak_ssh_kex"
             )
-        # Active AiTM requires CR01+CR02 or CR02 + ML/sequence/threshold corroboration
-        aitm_corroborated = bool(
-            (cr01 and cr02)
-            or (
-                cr02
-                and (
-                    comp.get("anomaly", 0.0) >= 0.50
-                    or comp.get("classifier", 0.0) >= 0.50
-                    or comp.get("sequence", 0.0) >= 0.50
-                    or cluster.max_s_total >= threshold
-                )
-            )
-        )
-        non_policy_channels = [c for c in corroborating if c != "rule"]
-        policy_anomaly_only = bool(
-            crypto_policy_signals
-            and not aitm_corroborated
-            and not non_policy_channels
-            and cluster.max_s_total < threshold
-        )
+        aitm_corroborated = any(flow_is_cr01(f) and flow_is_cr02(f) for f in cluster.flows)
+        for code in ("RULE_CR01_TLS12_RSA_POLICY_DEVIATION", "RULE_CR04_SSH_LEGACY_KEX_POLICY"):
+            if code in active:
+                crypto_policy_signals.append(code)
+        # Repeated model votes on the same crypto features do not prove compromise.
+        policy_anomaly_only = bool(crypto_policy_signals and not aitm_corroborated)
 
         # SR-04 / Section 8: No high severity from single stochastic model alone or LLM narrative alone
         stochastic_only = (

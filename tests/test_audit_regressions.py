@@ -36,7 +36,7 @@ from src.utils.config import PathResolver
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 WORKSPACE_ROOT = REPO_ROOT.parent
-NOTEBOOK_DIR = WORKSPACE_ROOT / "Notebook"
+NOTEBOOK_DIR = REPO_ROOT / "experiments"
 SAMPLE_PARQUET = REPO_ROOT / "data" / "public_loaders" / "sample_data" / "nfuq_sample_1500.parquet"
 
 CANONICAL_TRANSFORMER_STATE_KEYS = {
