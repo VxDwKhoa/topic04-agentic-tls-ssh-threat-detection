@@ -99,3 +99,111 @@ def test_bad_sensor_sources(tmp_path):
         load_sensor(tmp_path)
     with pytest.raises(ValueError, match="cannot be combined"):
         EndToEndDemoRunner(zeek_dir=tmp_path, week9_report_path=Path("old.json")).run()
+
+
+def test_pcap_conversion_and_cleanup(tmp_path, checkpoint, monkeypatch):
+    from src.features import pcap
+    capture = tmp_path / "sample input.pcap"
+    capture.write_bytes(b"mock capture")
+    monkeypatch.setenv("GEMINI_API_KEY", "offline-test")
+    monkeypatch.setattr(pcap.shutil, "which", lambda name: "/opt/zeek/bin/zeek")
+    paths = []
+
+    def convert(argv, *, cwd, env, **kw):
+        if "tcp.checksum.status" in argv:
+            kw["stdout"].write(b"0\n1\n0\n")
+            return
+        assert argv == ["/opt/zeek/bin/zeek", "-r", str(capture), str(ROOT / "sensors/local.zeek")]
+        assert "GEMINI_API_KEY" not in env and kw["check"]
+        paths.append(Path(cwd))
+        for sample in EXAMPLE.glob("*.jsonl"):
+            (paths[-1] / sample.with_suffix(".log").name).write_bytes(sample.read_bytes())
+
+    monkeypatch.setattr(pcap.subprocess, "run", convert)
+    out = tmp_path / "report"
+    assert main(["--pcap", str(capture), "--zeek-checkpoint", str(checkpoint),
+                 "--max-incidents", "1", "--export-dir", str(out)]) == 0
+    report = json.loads((out / "demo_summary.json").read_text())
+    assert report["source"] == "pcap_zeek"
+    assert report["detection"]["checksum_status"] == "errors_detected"
+    assert report["detection"]["tcp_checksums"] == {"good": 1, "bad": 2, "other": 0}
+    assert report["detection"]["protocols"] == {"ssh": 9, "tls": 1}
+    assert report["incidents_processed"] == 1
+    assert report["incident_summaries"][0]["retest_outcome"] == "ALERTS_PERSIST"
+    assert not paths[0].exists() and capture.read_bytes() == b"mock capture"
+    assert not list(out.glob("*.log")) and not list(out.glob("*.pcap"))
+
+
+def test_pcap_errors_and_exclusive_sources(tmp_path, monkeypatch):
+    from src.features import pcap
+    with pytest.raises(SystemExit) as exc:
+        main(["--pcap", "x.pcap", "--zeek-dir", str(EXAMPLE)])
+    assert exc.value.code == 2
+    capture = tmp_path / "invalid.pcap"
+    with pytest.raises(ValueError, match="existing capture"):
+        pcap.load_pcap(capture)
+    capture.write_bytes(b"invalid")
+    monkeypatch.setattr(pcap.shutil, "which", lambda name: None)
+    with pytest.raises(ValueError, match="ZEEK_BIN"):
+        pcap.load_pcap(capture)
+    monkeypatch.setattr(pcap.shutil, "which", lambda name: "/usr/bin/zeek")
+    paths = []
+
+    def fail(argv, *, cwd, **kwargs):
+        paths.append(Path(cwd))
+        (paths[-1] / "conn.log").touch()
+        raise pcap.subprocess.CalledProcessError(1, argv)
+
+    monkeypatch.setattr(pcap.subprocess, "run", fail)
+    with pytest.raises(ValueError, match="Zeek exited"):
+        pcap.load_pcap(capture)
+    assert not paths[0].exists()
+
+
+def test_full_group_statistics_survive_evidence_cap():
+    from src.agent.workflow import ThreatHuntingAgent
+    from src.hunting.correlator import IncidentCorrelator
+    rows = pd.DataFrame([
+        dict(src_host_token="host_demo", dst_host_token="host_target", flow_order_id=i,
+             session_id=f"s{i}", event_id=f"e{i}", window_id=10, dst_port=100+i,
+             s_total=0.8 if i < 55 else 0.2, threshold=0.46, s_classifier=0.8,
+             s_rule=0.72, reason_codes=["RULE_L4_HIGH_SESSION_RATE_5M"], session_rate_5m=404.0,
+             out_pkts=int(i >= 12), syn_only_observed=i < 12)
+        for i in range(60)
+    ])
+    agent = ThreatHuntingAgent(correlator=IncidentCorrelator(sensor_checksum="errors_detected"))
+    incident = agent.investigate_dataframe(rows)[0].to_dict()
+    t = incident["triage_summary"]
+    b = incident["enrichment"]["behavioral_context"]
+    assert (t["total_flow_count"], t["alerted_flow_count"], t["fusion_alert_count"]) == (60, 60, 55)
+    assert t["evidence_sample_count"] == len(t["event_ids"]) == 50
+    assert b["unique_dst_ports"] == 60 and b["syn_only_flow_count"] == 12
+    assert b["no_response_count"] == 12 and b["low_response_flow_ratio"] == 1
+    assert not incident["verification"]["verified_malicious"]
+    assert "behavioral_l5_l6" not in incident["verification"]["corroborating_channels"]
+    mapping = next(m for m in incident["attack_mappings"] if m["technique_id"] == "T1046")
+    assert "unique_dst_ports=60" in mapping["observed_signals"]
+    assert set(mapping["event_ids"]) <= set(t["event_ids"])
+    prompt = GeminiNarrativeAdapter()._build_prompt({"enrichment": incident["enrichment"]})
+    assert "peak_sessions_per_minute_rolling_5min" in prompt and "max_session_rate_5m" not in prompt
+    assert '"dst_ports"' not in prompt and len(b["dst_ports"]) == 60
+
+
+def test_syn_history_and_checksum_opt_in(tmp_path, monkeypatch):
+    from src.features import pcap
+    capture = tmp_path / "mock.pcap"
+    capture.write_bytes(b"mock")
+    monkeypatch.setattr(pcap.shutil, "which", lambda name: None if name == "tshark" else "/bin/zeek")
+
+    def convert(argv, *, cwd, **kw):
+        assert argv[1:3] == ["-C", "-r"]
+        row = json.loads((EXAMPLE / "conn.jsonl").read_text().splitlines()[0])
+        row.update(history="S", resp_pkts=0, conn_state="S0")
+        (Path(cwd) / "conn.log").write_text(json.dumps(row))
+
+    monkeypatch.setattr(pcap.subprocess, "run", convert)
+    df = pcap.load_pcap(capture, ignore_checksums=True)
+    assert df.attrs["checksum_status"] == "ignored" and df.syn_only_observed.iloc[0]
+    assert load_sensor(EXAMPLE).syn_only_observed.isna().all()
+    with pytest.raises(SystemExit):
+        main(["--zeek-dir", str(EXAMPLE), "--ignore-checksums"])

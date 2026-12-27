@@ -13,7 +13,7 @@ from src.features.lab_context import compute_context
 from src.features.zeek_lab_loader import build_session_features
 
 FIELDS = {
-    "conn": "uid ts id.orig_h id.resp_h id.resp_p proto duration orig_bytes resp_bytes orig_pkts resp_pkts conn_state",
+    "conn": "uid ts id.orig_h id.resp_h id.resp_p proto duration orig_bytes resp_bytes orig_pkts resp_pkts conn_state history",
     "ssl": "uid version cipher curve established resumed cert_chain_fps",
     "ssh": "uid version kex_alg cipher_alg mac_alg host_key_alg",
     "x509": "fingerprint certificate.key_type certificate.key_length certificate.not_valid_before certificate.not_valid_after",
@@ -128,6 +128,12 @@ def load_sensor(directory: Path):
     compute_context(records)
     windows = {str(r["window_id"]): r["window_id"] for r in records}
     frame = build_session_features(records, conn, ssl, ssh, certs, windows)
+    # A Zeek history of S (possibly repeated) records only originator SYNs.
+    # Do not substitute a zero flag mask when the sensor did not log history.
+    frame["syn_only_observed"] = [
+        bool(re.fullmatch("S+", str(r["history"]))) and r["resp_pkts"] == 0
+        if r.get("history") else None for r in records
+    ]
     schema = Path(__file__).resolve().parents[2] / "data/schemas/schema_allowlist.json"
     if validate_dataframe_privacy(frame, schema)["violations"]:
         raise ValueError("Sensor metadata failed privacy validation")

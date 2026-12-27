@@ -97,8 +97,27 @@ python -m src.response.demo_end_to_end \
 
 Để phân tích dữ liệu mới, thay `examples/zeek` bằng thư mục chứa `conn.log` và các tệp `ssl.log`, `ssh.log`, `x509.log` nếu có. Hệ thống đọc JSON Lines hoặc TSV Zeek có dòng `#fields`.
 
+### Phân tích tệp PCAP
+
+Tùy chọn `--pcap` thay cho `--zeek-dir` khi đầu vào là bản ghi mạng được phép phân tích. Zeek cần có trong `PATH` hoặc được chỉ định qua biến `ZEEK_BIN`.
+
+```bash
+python -m src.response.demo_end_to_end \
+  --pcap input/capture.pcap \
+  --max-incidents 0 \
+  --export-dir build/zeek-demo
+```
+
+Zeek đọc tệp ngoại tuyến theo [cấu hình thu thập metadata](sensors/local.zeek). Thư mục log tạm được xóa sau khi đọc. Tệp PCAP gốc được giữ nguyên và không được sao chép vào kết quả.
+
+Nếu có TShark trong `PATH`, hệ thống thống kê trạng thái checksum TCP độc lập với Zeek. Khi phát hiện lỗi, có thể chạy lại với `--ignore-checksums` trong một thư mục kết quả khác để đối chiếu. Tùy chọn này chỉ áp dụng cho PCAP ngoại tuyến và chuyển tham số `-C` cho Zeek. Các gói có checksum sai có thể đã bị hỏng hoặc được ghi trước khi card mạng hoàn tất tính checksum.
+
+### Diễn giải và kết quả
+
 Demo mặc định chạy ngoại tuyến. Để gửi tóm tắt sự cố đã ẩn danh đến Gemini, cài `google-genai==2.33.0`, thiết lập `GEMINI_API_KEY` và bổ sung `--llm-provider gemini --llm-model gemini-3.6-flash --llm-language vi --llm-timeout 90`.
 
 Thư mục `build/zeek-demo/` lưu bằng chứng và ánh xạ ATT&CK trong `incidents.json`, kết quả phản ứng và kiểm tra lại trong `demo_summary.json`, nhật ký xử lý trong `audit_trail.json`.
+
+Số phiên, số cổng đích và tỷ lệ phản hồi được tính trên toàn bộ cụm nguồn trong cửa sổ 5 phút. `Fusion alerts` đếm phiên đạt ngưỡng mô hình. `Agent flagged` bao gồm cả phiên kích hoạt quy tắc. Đồ thị bằng chứng giữ tối đa 50 phiên. Chỉ số `SYN-only` dựa trên trường `history` của Zeek và hiển thị `N/A` khi thiếu dữ liệu. Ánh xạ ATT&CK mô tả hành vi quan sát được, chưa đủ để xác nhận ý đồ xâm nhập.
 
 [Báo cáo và checklist](report/FINAL.md) · [Đặc tả mô hình](report/MODEL_CARDS.md)

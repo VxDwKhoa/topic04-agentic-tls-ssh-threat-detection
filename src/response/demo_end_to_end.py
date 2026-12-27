@@ -85,9 +85,15 @@ class EndToEndDemoRunner:
         llm_timeout: int = GEMINI_TIMEOUT_SECONDS,
         zeek_dir: Optional[Path] = None,
         zeek_checkpoint: Optional[Path] = None,
+        pcap: Optional[Path] = None,
+        ignore_checksums: bool = False,
     ) -> None:
         self.repo_root = Path(__file__).resolve().parents[2]
         self.checkpoint_root = checkpoint_root
+        if pcap is not None and zeek_dir is not None:
+            raise ValueError("Choose only one of --pcap and --zeek-dir.")
+        self.pcap = pcap
+        self.ignore_checksums = ignore_checksums
         self.zeek_dir = zeek_dir
         self.zeek_checkpoint = zeek_checkpoint
         self.batch = None
@@ -130,13 +136,19 @@ class EndToEndDemoRunner:
         max_incidents: int,
         include_low_signal_clusters: bool = True,
     ) -> tuple[List[Any], str]:
-        if self.zeek_dir is not None:
+        if self.zeek_dir is not None or self.pcap is not None:
             from src.hunting.zeek_inference import analyze
-            self._emit("[Zeek] Reading sensor metadata and scoring TCP sessions...")
+            is_capture = self.pcap is not None
+            if is_capture:
+                self._emit("[Zeek] Extracting metadata from the offline capture and scoring TCP sessions...")
+                self.out.flush()
+            else:
+                self._emit("[Zeek] Reading sensor metadata and scoring TCP sessions...")
             checkpoint = self.zeek_checkpoint or self.repo_root / "build/final/release.joblib"
-            self.batch = analyze(self.zeek_dir, checkpoint, environment, asset_criticality, self.policy_guard)
+            self.batch = analyze(self.pcap or self.zeek_dir, checkpoint, environment, asset_criticality,
+                                 self.policy_guard, pcap=is_capture, ignore_checksums=self.ignore_checksums)
             items = self.batch.incidents
-            return (items[:max_incidents] if max_incidents else items), "zeek_sensor"
+            return (items[:max_incidents] if max_incidents else items), ("pcap_zeek" if is_capture else "zeek_sensor")
         if profile == "lab_r2_soft_containment":
             syn = _build_synthetic_r2_r4_investigations()
             return [syn["syn_r2_lab_scan"]], "synthetic_r2_lab_fixture_via_ThreatHuntingAgent"
@@ -217,6 +229,8 @@ class EndToEndDemoRunner:
         output_json: Optional[Path] = None,
         input_fn: Optional[Any] = None,
     ) -> Dict[str, Any]:
+        if self.ignore_checksums and not self.pcap:
+            raise ValueError("--ignore-checksums requires --pcap")
         if profile not in PROFILES:
             raise ValueError(f"Unknown profile '{profile}'. Expected one of {PROFILES}.")
 
@@ -241,12 +255,12 @@ class EndToEndDemoRunner:
         else:
             crit = asset_criticality
 
-        if self.zeek_dir is not None:
+        if self.zeek_dir is not None or self.pcap is not None:
             if (profile != "deny_by_default" or self.week9_report_path or self.data_path or self.checkpoint_root
                     or simulate_fp_retest or record_feedback or max_incidents < 0):
                 raise ValueError("Zeek input cannot be combined with replay sources, fixtures or preset feedback.")
         elif self.zeek_checkpoint is not None:
-            raise ValueError("--zeek-checkpoint requires --zeek-dir")
+            raise ValueError("--zeek-checkpoint requires --zeek-dir or --pcap")
         investigations, source_desc = self._load_investigations(
             profile=profile,
             environment=env or "production",
@@ -278,6 +292,19 @@ class EndToEndDemoRunner:
         self._emit(field("Source", source_desc))
         if self.batch:
             stats = self.batch.summary
+            if self.pcap:
+                self._emit(field("Checksums", stats["checksum_status"]))
+                counts = stats["tcp_checksums"]
+                if counts:
+                    self._emit(field("TCP packets", f"{counts['bad']} bad checksum | {counts['good']} valid "
+                                     f"| {counts['other']} other"))
+                else:
+                    self._emit(field("Warning", "TCP checksum audit unavailable. Check TShark installation."))
+                if stats["checksum_status"] == "errors_detected":
+                    self._emit(field("Warning", "Invalid TCP checksums detected. "
+                                     "Replies may be missing. Compare with --ignore-checksums."))
+                elif self.ignore_checksums:
+                    self._emit(field("Warning", "Checksum validation disabled for this offline comparison."))
             protocols = ", ".join(f"{value} {key.upper()}" for key, value in stats["protocols"].items())
             self._emit(field("Sessions", f"{stats['sessions']} total | {protocols}"))
             self._emit(field("Classifier", stats["versions"]["classifier"]))
@@ -610,7 +637,11 @@ def build_arg_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description="Topic 04 | Zeek inference and incident replay (Metadata -> Hunting -> Response)"
     )
-    parser.add_argument("--zeek-dir", type=Path, help="Unlabeled Zeek JSON Lines or TSV sensor directory.")
+    sensor = parser.add_mutually_exclusive_group()
+    sensor.add_argument("--pcap", type=Path, help="Offline capture converted by Zeek (PATH or ZEEK_BIN).")
+    sensor.add_argument("--zeek-dir", type=Path, help="Unlabeled Zeek JSON Lines or TSV sensor directory.")
+    parser.add_argument("--ignore-checksums", action="store_true",
+                        help="Pass -C to Zeek for an offline comparison (requires --pcap).")
     parser.add_argument("--zeek-checkpoint", type=Path, help="Trusted local release.joblib (default build/final).")
     parser.add_argument(
         "--interactive",
@@ -735,6 +766,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     args = parser.parse_args(argv)
     interactive = bool(args.interactive and not args.non_interactive)
     runner = EndToEndDemoRunner(
+        pcap=args.pcap,
+        ignore_checksums=args.ignore_checksums,
         zeek_dir=args.zeek_dir,
         zeek_checkpoint=args.zeek_checkpoint,
         checkpoint_root=args.checkpoint_root,
@@ -762,7 +795,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             output_json=args.output_json,
         )
     except (ValueError, FileNotFoundError) as exc:
-        if args.zeek_dir or args.zeek_checkpoint:
+        if args.pcap or args.ignore_checksums or args.zeek_dir or args.zeek_checkpoint:
             parser.error(str(exc))
         raise
     return 0

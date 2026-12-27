@@ -9,6 +9,7 @@ import pandas as pd
 from src.agent.workflow import ThreatHuntingAgent
 from src.features.zeek_lab_loader import FUSION_ZEEK_FEATURE_COLUMNS
 from src.features.zeek_sensor import load_sensor, WINDOW_SECONDS
+from src.hunting.correlator import IncidentCorrelator
 from src.hunting.evidence_graph import EvidenceGraphBuilder
 from src.models.zeek_release import score_sessions
 from src.response.schemas import RetestObservation
@@ -22,7 +23,7 @@ class ZeekBatch:
     followups: dict
 
 
-def analyze(directory: Path, checkpoint_path: Path, environment, criticality, guard):
+def analyze(source: Path, checkpoint_path: Path, environment, criticality, guard, *, pcap=False, ignore_checksums=False):
     if not checkpoint_path.is_file():
         raise ValueError("Missing Zeek checkpoint. Run python -m src.evaluation.final_demo once.")
     # joblib can execute code. Only load checkpoints produced by the local training run.
@@ -33,7 +34,13 @@ def analyze(directory: Path, checkpoint_path: Path, environment, criticality, gu
             or list(checkpoint["model"].feature_names_in_) != checkpoint["encoded"]
             or not 0 <= checkpoint["threshold"] <= 1 or not 0 <= checkpoint["rule_weight"] <= 1):
         raise ValueError("Incompatible Zeek release checkpoint")
-    frame, _ = guard.validate_dataframe(load_sensor(directory), strip_ground_truth=True, strict=True)
+    if pcap:
+        from src.features.pcap import load_pcap
+        metadata = load_pcap(source, ignore_checksums=ignore_checksums)
+    else:
+        metadata = load_sensor(source)
+    checksum = metadata.attrs.get("checksum_status", "not_assessed")
+    frame, _ = guard.validate_dataframe(metadata, strip_ground_truth=True, strict=True)
     # At batch start there is no prior baseline to support a new-path finding.
     frame.loc[frame.is_new_src_in_context == 1, "new_edge_score"] = np.nan
     scored = score_sessions(frame, checkpoint)
@@ -41,7 +48,9 @@ def analyze(directory: Path, checkpoint_path: Path, environment, criticality, gu
     scored["prediction"] = (scored.s_total >= scored.threshold).astype(int)
     if not np.isfinite(scored.s_total).all():
         raise ValueError("Non-finite fusion score")
-    agent = ThreatHuntingAgent(graph_builder=EvidenceGraphBuilder(default_detector_versions=checkpoint["versions"]))
+    agent = ThreatHuntingAgent(
+        correlator=IncidentCorrelator(sensor_checksum=checksum),
+        graph_builder=EvidenceGraphBuilder(default_detector_versions=checkpoint["versions"]))
     groups = scored.groupby(["src_host_token", "window_id"], sort=False)
     # Keep all neighboring flows for context, including those below threshold.
     selected = scored.loc[groups.prediction.transform("max") == 1]
@@ -60,7 +69,8 @@ def analyze(directory: Path, checkpoint_path: Path, environment, criticality, gu
                 post_alerted_flow_count=int(rows.prediction.sum()), post_total_flow_count=len(rows),
                 notes="Next recorded window for this source. No causal effect inferred.")
         previous[host] = window
-    summary = dict(sessions=len(scored), protocols=scored.security_proto.value_counts().to_dict(),
+    summary = dict(checksum_status=checksum, tcp_checksums=metadata.attrs.get("tcp_checksums"),
+                   sessions=len(scored), protocols=scored.security_proto.value_counts().to_dict(),
                    fusion_alerts=int(scored.prediction.sum()), incidents_detected=len(incidents),
                    versions=checkpoint["versions"], threshold=checkpoint["threshold"],
                    rule_weight=checkpoint["rule_weight"], window_seconds=WINDOW_SECONDS)

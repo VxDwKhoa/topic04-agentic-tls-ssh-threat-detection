@@ -172,6 +172,7 @@ class FlowEvidence:
     out_pkts: int = 0
     flow_duration_ms: int = 0
     tcp_flags: int = 0
+    syn_only_observed: Optional[bool] = None
     retransmitted_pkts: int = 0
     bytes_ratio: float = 1.0
     pkts_ratio: float = 1.0
@@ -379,6 +380,7 @@ class FlowEvidence:
             out_pkts=_req_int(safe_row, "out_pkts", default=_req_int(safe_row, "resp_pkts", 0)),
             flow_duration_ms=_req_int(safe_row, "flow_duration_ms", default=_req_int(safe_row, "duration", 0)),
             tcp_flags=_req_int(safe_row, "tcp_flags", default=0),
+            syn_only_observed=_opt_bool(safe_row, "syn_only_observed"),
             retransmitted_pkts=retrans_total,
             bytes_ratio=_req_float(safe_row, "bytes_ratio", default=1.0),
             pkts_ratio=_req_float(safe_row, "pkts_ratio", default=1.0),
@@ -431,6 +433,7 @@ class FlowEvidence:
                 "out_pkts": self.out_pkts,
                 "flow_duration_ms": self.flow_duration_ms,
                 "tcp_flags": self.tcp_flags,
+                "syn_only_observed": self.syn_only_observed,
                 "retransmitted_pkts": self.retransmitted_pkts,
                 "bytes_ratio": self.bytes_ratio,
                 "pkts_ratio": self.pkts_ratio,

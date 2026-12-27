@@ -7,7 +7,7 @@ event zeek_init() &priority=-100
     local fields: table[Log::ID] of set[string] = {
         [Conn::LOG] = set("ts", "uid", "id.orig_h", "id.resp_h",
                           "id.resp_p", "proto", "duration", "orig_bytes",
-                          "resp_bytes", "orig_pkts", "resp_pkts", "conn_state"),
+                          "resp_bytes", "orig_pkts", "resp_pkts", "conn_state", "history"),
         [SSL::LOG] = set("ts", "uid", "version", "cipher", "curve", "established",
                          "resumed", "cert_chain_fps"),
         [SSH::LOG] = set("ts", "uid", "version", "kex_alg",
@@ -31,5 +31,3 @@ event zeek_init() &priority=-100
         Log::add_filter(id, [$name="lab_metadata", $include=fields[id]]);
         }
     }
-
-

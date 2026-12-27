@@ -29,13 +29,23 @@ def incident_lines(data, plan, index, count, replay):
     if triage.get("active_reason_codes"):
         yield field("Reason codes", ", ".join(triage["active_reason_codes"]))
     yield field("Window", triage.get("window_id", data.get("window_id", "unknown")))
-    yield field("Flows", f"{triage.get('total_flow_count', '?')} total  |  {plan.alerted_flow_count} alerted")
-    if behavior.get("syn_only_flow_count") is not None:
-        yield field("SYN-only", behavior["syn_only_flow_count"])
+    yield field("Flows", f"{triage.get('total_flow_count', '?')} total | {plan.alerted_flow_count} agent flagged")
+    if triage.get("fusion_alert_count") is not None:
+        yield field("Fusion alerts", triage["fusion_alert_count"])
+    if triage.get("evidence_sample_count") is not None:
+        yield field("Evidence sample", triage["evidence_sample_count"])
+    if "syn_only_flow_count" in behavior:
+        count = behavior["syn_only_flow_count"]
+        yield field("SYN-only", count if count is not None else "N/A (missing TCP history)")
+    if "no_response_count" in behavior:
+        yield field("No reply", behavior["no_response_count"])
+    if "sensor_checksum" in behavior and behavior.get("max_session_rate_5m") is not None:
+        yield field("Peak rate", f"{behavior['max_session_rate_5m']:.1f} sessions/min (5 min rolling average)")
     if behavior.get("unique_dst_hosts") is not None:
         yield field("Target hosts", behavior["unique_dst_hosts"])
     if behavior.get("dst_ports"):
-        yield field("Target ports", ", ".join(map(str, behavior["dst_ports"])))
+        ports = behavior["dst_ports"]
+        yield field("Target ports", len(ports) if len(ports) > 12 else ", ".join(map(str, ports)))
 
     yield "\n[MITRE ATT&CK]"
     yield field("Source", "Saved report (replay)" if replay else "Hunting agent")

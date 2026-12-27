@@ -293,7 +293,7 @@ class EvidenceGroundedMitreMapper:
         low_resp_ratio = float(metrics.get("low_response_flow_ratio", 0.0))
         fanout = metrics.get("max_fanout_5m")
         if cluster.max_s_total >= threshold and (
-            ("RULE_L4_SYN_SCAN_OR_FLOOD" in active_set and (unique_ports >= 2 or int(metrics.get("syn_only_flow_count", 0)) >= 1))
+            ("RULE_L4_SYN_SCAN_OR_FLOOD" in active_set and (unique_ports >= 2 or int(metrics.get("syn_only_flow_count") or 0) >= 1))
             or (unique_ports >= 3 and low_resp_ratio >= 0.50)
             or (fanout is not None and float(fanout) >= 15.0)
         ):
@@ -304,7 +304,7 @@ class EvidenceGroundedMitreMapper:
             if unique_ports >= 2:
                 obs.append(f"unique_dst_ports={unique_ports}")
             if low_resp_ratio >= 0.50:
-                obs.append(f"low_response_ratio={low_resp_ratio:.2f}")
+                obs.append(f"fraction_with_at_most_one_reply_packet={low_resp_ratio:.3f}")
             if fanout is not None and float(fanout) >= 15.0:
                 obs.append(f"fanout_5m={float(fanout):.1f}")
             obs.append(f"max_s_total={cluster.max_s_total:.3f}")
@@ -315,8 +315,8 @@ class EvidenceGroundedMitreMapper:
                     tactic="Discovery",
                     confidence=min(0.95, max(0.62, cluster.max_s_total)),
                     rationale=(
-                        f"Host probed {unique_ports} destination port(s) with SYN-only/unanswered "
-                        f"discovery behavior ({', '.join(obs)})."
+                        f"Traffic to {unique_ports} distinct destination ports is consistent with "
+                        f"service discovery ({', '.join(obs)}). Authorization and intent are unknown."
                     ),
                     observed_signals=obs,
                     event_ids=[f.event_id for f in supp],

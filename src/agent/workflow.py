@@ -200,6 +200,8 @@ class ThreatHuntingAgent:
             "session_ids": cluster.session_ids,
             "event_ids": cluster.event_ids,
             "total_flow_count": cluster.total_flow_count,
+            "fusion_alert_count": cluster.metrics_summary.get("fusion_alert_count"),
+            "evidence_sample_count": len(cluster.flows),
             "alerted_flow_count": cluster.alerted_flow_count,
             "max_s_total": cluster.max_s_total,
             "mean_s_total": cluster.mean_s_total,
@@ -654,7 +656,10 @@ class ThreatHuntingAgent:
             corroborating.append("anomaly")
         if comp.get("sequence", 0.0) >= 0.65:
             corroborating.append("sequence")
-        if (
+        # The same rate, fanout and edge features already feed the Zeek rules
+        # and RF. They cannot be counted again as independent corroboration.
+        sensor_batch = "sensor_checksum" in metrics
+        if not sensor_batch and (
             (metrics.get("max_new_edge_score") is not None and float(metrics["max_new_edge_score"]) >= 0.70)
             or (metrics.get("max_session_rate_5m") is not None and float(metrics["max_session_rate_5m"]) >= 20.0)
             or (metrics.get("max_fanout_5m") is not None and float(metrics["max_fanout_5m"]) >= 15.0)
@@ -717,6 +722,18 @@ class ThreatHuntingAgent:
             severity = "medium"
             confidence = 0.85
             rationale = f"Deterministic crypto policy violation ({sorted(crypto_policy_signals)}) without active compromise."
+        elif sensor_batch and not aitm_corroborated and cluster.max_s_total >= threshold:
+            # The release RF and rules share inputs. A strong multi-port pattern
+            # warrants investigation, but does not establish authorization or intent.
+            discovery = (metrics["unique_dst_ports"] >= 3 and metrics["low_response_flow_ratio"] >= 0.50)
+            verified_malicious = False
+            severity = "high" if discovery and len(corroborating) >= 2 else "medium"
+            confidence = cluster.max_s_total
+            rationale = ("Observed multi-port activity consistent with service discovery. "
+                         if discovery else "Anomaly above the fusion threshold. ")
+            rationale += "Shared metadata cannot independently confirm malicious intent."
+            if metrics["sensor_checksum"] == "errors_detected":
+                rationale += "Checksum errors may have excluded replies."
         elif (len(corroborating) >= 2 or (cr01 and cr02)) and (cluster.max_s_total >= threshold or aitm_corroborated):
             verified_malicious = True
             if cluster.max_s_total >= 0.90 and len(corroborating) >= 3:
