@@ -2081,6 +2081,17 @@ class Week11RobustnessComplianceRunner:
                         )
                         if not exempt_privacy:
                             for kw in node.keywords:
+                                # SDK retry configuration is a transport setting. Require the
+                                # exact constant structure and still scan nested payload keys.
+                                if (kw.arg == "http_options" and func_name == "Client"
+                                        and isinstance(node.func, ast.Attribute)
+                                        and isinstance(node.func.value, ast.Name)
+                                        and node.func.value.id == "genai"):
+                                    try:
+                                        if ast.literal_eval(kw.value) == {"retry_options": {"attempts": 1}}:
+                                            continue
+                                    except (ValueError, TypeError):
+                                        pass
                                 if kw.arg is not None:
                                     self._classify_and_append_payload_audit(
                                         {kw.arg: "probe"},

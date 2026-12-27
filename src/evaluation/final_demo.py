@@ -11,6 +11,7 @@ import sklearn
 from sklearn.ensemble import RandomForestClassifier, IsolationForest
 from sklearn.metrics import average_precision_score, brier_score_loss, confusion_matrix, f1_score
 
+from src.models.zeek_release import matrix, score_sessions
 from src.agent.workflow import ThreatHuntingAgent
 from src.evaluation.release_audit import audit, LAB, ROOT
 from src.features.zeek_lab_loader import L3_L4_ZEEK_FEATURE_COLUMNS, L5_L6_ZEEK_FEATURE_COLUMNS
@@ -23,14 +24,6 @@ SEED = 42
 FLOW = list(L3_L4_ZEEK_FEATURE_COLUMNS)
 SESSION = [c for c in L5_L6_ZEEK_FEATURE_COLUMNS if c != "cert_spki_token"]
 VERSIONS = {"rule": "ZeekRulesBaseline-v2", "classifier": "release-rf-v1", "fusion": "release-v1"}
-
-
-def matrix(df, columns):
-    x = df[columns].copy()
-    for c in columns:
-        if not pd.api.types.is_numeric_dtype(x[c]):
-            x[c] = x[c].astype("string").fillna("unknown")
-    return pd.get_dummies(x, dtype=float).fillna(-1).astype(float)
 
 
 def metrics(y, score, threshold):
@@ -48,21 +41,14 @@ def fit(train, val, test, columns, rule_weight=0.0):
     rf.fit(x, train.label)
     rules = ZeekRulesBaseline().fit(train)
 
-    def score(df):
-        features = matrix(df, columns).reindex(columns=x.columns, fill_value=0)
-        prob = rf.predict_proba(features)[:, 1]
-        rule, codes = rules.score_with_reasons(df)
-        total = rule_weight*rule + (1-rule_weight)*prob
-        return df.assign(s_total=total, s_rule=rule, s_classifier=prob, reason_codes=codes,
-                         w_rule=rule_weight*rule, w_classifier=(1-rule_weight)*prob)
-
-    validation = score(val)
+    checkpoint = dict(model=rf, rules=rules, columns=columns, encoded=list(x.columns),
+                      rule_weight=rule_weight, versions=VERSIONS)
+    validation = score_sessions(val, checkpoint)
     threshold = max(np.arange(1, 100)/100, key=lambda t: (
         f1_score(val.label, validation.s_total >= t), t))
-    scored = score(test).assign(threshold=threshold)
-    return scored, metrics(test.label, scored.s_total, threshold), dict(
-        model=rf, rules=rules, columns=columns, encoded=list(x.columns),
-        threshold=float(threshold), rule_weight=rule_weight, versions=VERSIONS)
+    checkpoint["threshold"] = float(threshold)
+    scored = score_sessions(test, checkpoint).assign(threshold=threshold)
+    return scored, metrics(test.label, scored.s_total, threshold), checkpoint
 
 
 def investigate(scored):

@@ -106,6 +106,12 @@ Không thấy IF vượt trội nhất quán. Hai hệ đều bỏ sót toàn b�
 | 16 | Một phần | Đã ghi nguồn, điều kiện sử dụng, quy trình xử lý, generator và giao thức phát lại lab. Chưa đủ cấu hình và nhật ký thu gốc từng chiến dịch để xác nhận tái tạo nguyên trạng từ mạng. |
 | 17 | Đạt | Demo offline tính điểm mới, verify, map, propose và kiểm tra cửa sổ sau cùng nguồn. Hai incident có cả mapping và follow-up. Tác động rollback đo riêng bằng mô phỏng. |
 
+### Kiểm tra bổ sung cho mục 17 với Zeek log chưa gán nhãn
+
+Chế độ [phân tích log mới](../README.md#phân-tích-zeek-log-chưa-gán-nhãn) sử dụng trực tiếp checkpoint đã huấn luyện. Bộ [dữ liệu minh họa](../examples/zeek/) gồm 9 phiên SSH và 1 phiên TLS tổng hợp, độc lập với tập đo 373 phiên. Với ngưỡng 0,46, toàn bộ 10 phiên minh họa vượt ngưỡng và được gom thành 3 hồ sơ theo nguồn và cửa sổ. Agent chưa xác nhận hành vi độc hại trong cả ba hồ sơ. Cụm 8 phiên SSH có giả thuyết T1110 dựa trên tần suất kết nối. Log không cung cấp bằng chứng về kết quả xác thực.
+
+Một nguồn còn cảnh báo ở cửa sổ tiếp theo. Hai hồ sơ còn lại không có cửa sổ sau để đối chiếu. Bộ mô phỏng từ chối hai đề xuất cần phê duyệt và tạo một phiếu theo dõi, không thay đổi mạng. Đây là kiểm tra tích hợp. Các phiên tổng hợp không có nhãn kiểm chứng để ước lượng tỷ lệ báo nhầm. [Kiểm thử tự động](../tests/test_zeek_inference.py) sử dụng phản hồi Gemini mô phỏng, kiểm tra nội dung gửi đi và xác nhận không huấn luyện lại khi suy luận.
+
 ## 6. Từ rủi ro tới bằng chứng
 
 | Kịch bản | SR/CR | Tín hiệu và cơ chế | Bằng chứng, phản hồi và kiểm tra lại |

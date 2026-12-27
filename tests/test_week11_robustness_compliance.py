@@ -284,6 +284,8 @@ def test_audit_source_directory_negative_and_rglob_detection(tmp_path: Path) -> 
         ),
         encoding="utf-8",
     )
+    (clean_dir / "transport.py").write_text(
+        "genai.Client(http_options={'retry_options': {'attempts': 1}})\n", encoding="utf-8")
     clean_res = runner._audit_source_directory(clean_dir)
     assert clean_res["passed"] is True
     assert clean_res["os_firewall_commands"] == 0
@@ -386,9 +388,11 @@ def test_audit_source_directory_negative_and_rglob_detection(tmp_path: Path) -> 
         "d = dict(http_body='x', ssh_command='id')\n",
         encoding="utf-8",
     )
+    (l7_kw_dir / "transport.py").write_text(
+        "genai.Client(http_options={'http_body': 'x'})\ngenai.Client(http_options=row)\n", encoding="utf-8")
     l7_kw_res = runner._audit_source_directory(l7_kw_dir)
     assert l7_kw_res["passed"] is False
-    assert l7_kw_res["raw_l7_fields"] >= 2
+    assert l7_kw_res["raw_l7_fields"] >= 5
 
     l7_pop_dir = tmp_path / "src_l7_pop"
     l7_pop_dir.mkdir()

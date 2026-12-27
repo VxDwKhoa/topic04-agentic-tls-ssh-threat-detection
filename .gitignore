@@ -21,3 +21,8 @@ dist/
 *.pt
 *.pth
 Checkpoint/
+
+# Local Zeek inputs and inference exports
+/input/
+/output/
+*.log

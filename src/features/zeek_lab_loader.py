@@ -287,7 +287,197 @@ def _derive_cert_status(
         return "expired"
     if cert_matches_enrolled == 1:
         return "valid"
-    return "untrusted"
+    return None  # No enrollment baseline to assess trust.
+
+
+def build_session_features(records, conn_by_uid, ssl_by_uid, ssh_by_uid, x509_by_fp, window_id_map):
+    """Shared feature contract for chronological lab and unlabeled sensor sessions."""
+    rows = []
+    for flow_idx, mrow in enumerate(records, start=1):
+        sid = str(mrow["session_id"]).strip()
+        crec = conn_by_uid[sid]
+        srec = ssl_by_uid.get(sid)
+        hrec = ssh_by_uid.get(sid)
+
+        ts_epoch = float(crec["ts"])
+        raw_win = str(mrow["window_id"]).strip()
+        win_int = int(window_id_map[raw_win])
+
+        proto_name = (_opt_clean_str(mrow.get("proto")) or _opt_clean_str(crec.get("proto")) or "tcp").lower()
+        proto_num = int(PROTO_NAME_TO_NUM.get(proto_name, 6))
+
+        dst_port = int(_opt_int(mrow.get("dst_port")) or 0)
+        duration_s = float(_opt_float(mrow.get("duration")) or _opt_float(crec.get("duration")) or 0.0)
+        flow_duration_ms = int(round(duration_s * 1000.0))
+
+        orig_pkts = int(_opt_int(mrow.get("orig_pkts")) or 0)
+        resp_pkts = int(_opt_int(mrow.get("resp_pkts")) or 0)
+        orig_bytes = int(_opt_int(mrow.get("orig_bytes")) or 0)
+        resp_bytes = int(_opt_int(mrow.get("resp_bytes")) or 0)
+
+        bytes_ratio = float((orig_bytes + 1.0) / (resp_bytes + 1.0))
+        pkts_ratio = float((orig_pkts + 1.0) / (resp_pkts + 1.0))
+        throughput = float((orig_bytes * 8.0) / max(duration_s, 1e-6))
+
+        sec_proto = _opt_clean_str(mrow.get("security_proto"))
+        is_tls_port = int(dst_port in TLS_LAB_PORTS)
+        is_ssh_port = int(dst_port in SSH_LAB_PORTS)
+
+        # TLS / X.509 L5/L6 enrichment
+        tls_version = _opt_clean_str(mrow.get("tls_version")) or (
+            _opt_clean_str(srec.get("version")) if srec else None
+        )
+        tls_cipher = _opt_clean_str(mrow.get("tls_cipher")) or (
+            _opt_clean_str(srec.get("cipher")) if srec else None
+        )
+        tls_curve = _opt_clean_str(mrow.get("tls_curve")) or (
+            _opt_clean_str(srec.get("curve")) if srec else None
+        )
+        session_resumed = _opt_bool(mrow.get("resumed"))
+        if session_resumed is None and srec is not None:
+            session_resumed = _opt_bool(srec.get("resumed"))
+
+        handshake_status = _opt_clean_str(mrow.get("handshake_status"))
+        if handshake_status is None and srec is not None and _opt_bool(srec.get("established")) is True:
+            handshake_status = "established"
+
+        cert_observed = _opt_int(mrow.get("cert_observed"))
+        cert_matches_enrolled = _opt_int(mrow.get("cert_matches_enrolled"))
+
+        leaf_fp: Optional[str] = None
+        xrec: Optional[Mapping[str, Any]] = None
+        if srec is not None and isinstance(srec.get("cert_chain_fps"), list) and len(srec["cert_chain_fps"]) > 0:
+            leaf_fp = str(srec["cert_chain_fps"][0]).strip()
+            xrec = x509_by_fp.get(leaf_fp)
+
+        not_before = _opt_float(xrec.get("certificate.not_valid_before")) if xrec else None
+        not_after = _opt_float(xrec.get("certificate.not_valid_after")) if xrec else None
+        cert_status = _derive_cert_status(
+            cert_observed, cert_matches_enrolled, ts_epoch, not_before, not_after
+        )
+        cert_spki_token = f"spki_{leaf_fp[:24]}" if leaf_fp is not None else None
+
+        cert_chain_len = _opt_int(mrow.get("cert_chain_len"))
+        if cert_chain_len is None and srec is not None and isinstance(srec.get("cert_chain_fps"), list):
+            if len(srec["cert_chain_fps"]) > 0:
+                cert_chain_len = len(srec["cert_chain_fps"])
+
+        cert_key_type = _opt_clean_str(mrow.get("cert_key_type")) or (
+            _opt_clean_str(xrec.get("certificate.key_type")) if xrec else None
+        )
+        cert_key_bits = _opt_int(mrow.get("cert_key_bits")) or (
+            _opt_int(xrec.get("certificate.key_length")) if xrec else None
+        )
+        cert_validity_days = _opt_float(mrow.get("cert_validity_days"))
+        if cert_validity_days is None and not_before is not None and not_after is not None:
+            cert_validity_days = float((not_after - not_before) / 86400.0)
+
+        # SSH L5/L6 enrichment
+        ssh_meta_avail = _opt_int(mrow.get("ssh_metadata_available"))
+        ssh_ver = _opt_int(mrow.get("ssh_version")) or (_opt_int(hrec.get("version")) if hrec else None)
+        ssh_kex_alg = _opt_clean_str(mrow.get("ssh_kex_alg")) or (
+            _opt_clean_str(hrec.get("kex_alg")) if hrec else None
+        )
+        ssh_cipher_alg = _opt_clean_str(mrow.get("ssh_cipher_alg")) or (
+            _opt_clean_str(hrec.get("cipher_alg")) if hrec else None
+        )
+        ssh_mac_alg = _opt_clean_str(mrow.get("ssh_mac_alg")) or (
+            _opt_clean_str(hrec.get("mac_alg")) if hrec else None
+        )
+        ssh_host_key_alg = _opt_clean_str(mrow.get("ssh_host_key_alg")) or (
+            _opt_clean_str(hrec.get("host_key_alg")) if hrec else None
+        )
+
+        rows.append(
+            {
+                # Session & Context
+                "session_id": sid,
+                "event_id": f"evt_{sid}",
+                "flow_order_id": int(flow_idx),
+                "window_id": win_int,
+                "time_bucket": win_int,
+                "ts_start": str(mrow["ts_start"]).strip(),
+                "ts_epoch": ts_epoch,
+                "src_host_token": str(mrow["src_host_token"]).strip(),
+                "dst_host_token": str(mrow["dst_host_token"]).strip(),
+                "src_role": str(mrow["src_role"]).strip(),
+                "dst_role": str(mrow["dst_role"]).strip(),
+                "proto_name": proto_name,
+                # L3/L4 features (both Zeek & NF-UQ aliases for Week 8B & Week 9-10)
+                "proto": proto_num,
+                "dst_port": dst_port,
+                "conn_state": str(mrow["conn_state"]).strip(),
+                "duration": duration_s,
+                "flow_duration_ms": flow_duration_ms,
+                "orig_pkts": orig_pkts,
+                "resp_pkts": resp_pkts,
+                "orig_bytes": orig_bytes,
+                "resp_bytes": resp_bytes,
+                "in_pkts": orig_pkts,
+                "out_pkts": resp_pkts,
+                "in_bytes": orig_bytes,
+                "out_bytes": resp_bytes,
+                "is_tls_port": is_tls_port,
+                "is_ssh_port": is_ssh_port,
+                "bytes_ratio": bytes_ratio,
+                "pkts_ratio": pkts_ratio,
+                "src_to_dst_avg_throughput": throughput,
+                "previous_gap_in_window_s": _opt_float(mrow.get("previous_gap_in_window_s")),
+                "recent_session_gap_std_s": _opt_float(mrow.get("recent_session_gap_std_s")),
+                "recent_window_gap_std_s": _opt_float(mrow.get("recent_window_gap_std_s")),
+                "prior_connections_50ms": int(_opt_int(mrow.get("prior_connections_50ms")) or 0),
+                "prior_connections_100ms": int(_opt_int(mrow.get("prior_connections_100ms")) or 0),
+                "prior_connections_250ms": int(_opt_int(mrow.get("prior_connections_250ms")) or 0),
+                # L5/L6 TLS & X.509 features
+                "security_proto": sec_proto,
+                "tls_version": tls_version,
+                "tls_cipher": tls_cipher,
+                "tls_cipher_class": _map_with_table(tls_cipher, TLS_CIPHER_CLASS_MAP),
+                "tls_curve": tls_curve,
+                "tls_group_class": tls_curve,
+                "session_resumed": (
+                    float(int(session_resumed)) if session_resumed is not None else np.nan
+                ),
+                "handshake_status": handshake_status,
+                "cert_observed": float(cert_observed) if cert_observed is not None else np.nan,
+                "cert_matches_enrolled": (
+                    float(cert_matches_enrolled) if cert_matches_enrolled is not None else np.nan
+                ),
+                "cert_status": cert_status,
+                "cert_spki_token": cert_spki_token,
+                "cert_chain_len": float(cert_chain_len) if cert_chain_len is not None else np.nan,
+                "cert_key_type": cert_key_type,
+                "cert_key_bits": float(cert_key_bits) if cert_key_bits is not None else np.nan,
+                "cert_validity_days": cert_validity_days if cert_validity_days is not None else np.nan,
+                # L5/L6 SSH features
+                "ssh_metadata_available": (
+                    float(ssh_meta_avail) if ssh_meta_avail is not None else np.nan
+                ),
+                "ssh_proto_version": float(ssh_ver) if ssh_ver is not None else np.nan,
+                "ssh_kex_alg": ssh_kex_alg,
+                "ssh_kex_class": _map_with_table(ssh_kex_alg, SSH_KEX_CLASS_MAP),
+                "ssh_cipher_alg": ssh_cipher_alg,
+                "ssh_cipher_class": _map_with_table(ssh_cipher_alg, SSH_CIPHER_CLASS_MAP),
+                "ssh_mac_alg": ssh_mac_alg,
+                "ssh_mac_class": _map_with_table(ssh_mac_alg, SSH_MAC_CLASS_MAP),
+                "ssh_host_key_alg": ssh_host_key_alg,
+                # Behavioral & Graph Context
+                "baseline_fp_prevalence": np.nan,
+                "new_edge_score": float(_opt_float(mrow.get("new_edge_score")) or 0.0),
+                "session_rate_5m": float(_opt_float(mrow.get("session_rate_5m")) or 0.0),
+                "fanout_5m": float(_opt_float(mrow.get("fanout_5m")) or 0.0),
+                "is_new_src_host": int(_opt_int(mrow.get("is_new_src_host")) or 0),
+                "is_new_src_in_context": int(_opt_int(mrow.get("is_new_src_in_context")) or 0),
+            }
+        )
+
+    df = pd.DataFrame(rows)
+    # Deterministic dtypes for numeric columns
+    df["bytes_ratio"] = df["bytes_ratio"].astype(np.float32)
+    df["pkts_ratio"] = df["pkts_ratio"].astype(np.float32)
+    df["is_tls_port"] = df["is_tls_port"].astype(np.int8)
+    df["is_ssh_port"] = df["is_ssh_port"].astype(np.int8)
+    return df
 
 
 class ZeekLabLoader:
@@ -1051,7 +1241,6 @@ class ZeekLabLoader:
         ssh_by_uid = {str(r["uid"]).strip(): r for r in ssh_records}
 
         # Deterministic chronological sort by (conn.ts, session_id)
-        rows: List[Dict[str, Any]] = []
         raw_rows_unsorted = manifest_df.to_dict(orient="records")
         raw_rows_unsorted.sort(
             key=lambda r: (
@@ -1070,206 +1259,31 @@ class ZeekLabLoader:
         ordered_windows = sorted(window_first_ts.keys(), key=lambda w: window_first_ts[w])
         window_id_map = {w: idx + 1 for idx, w in enumerate(ordered_windows)}
 
-        for flow_idx, mrow in enumerate(raw_rows_unsorted, start=1):
-            sid = str(mrow["session_id"]).strip()
-            crec = conn_by_uid[sid]
-            srec = ssl_by_uid.get(sid)
-            hrec = ssh_by_uid.get(sid)
-
-            ts_epoch = float(crec["ts"])
-            raw_win = str(mrow["window_id"]).strip()
-            win_int = int(window_id_map[raw_win])
-
-            proto_name = (_opt_clean_str(mrow.get("proto")) or _opt_clean_str(crec.get("proto")) or "tcp").lower()
-            proto_num = int(PROTO_NAME_TO_NUM.get(proto_name, 6))
-
-            dst_port = int(_opt_int(mrow.get("dst_port")) or 0)
-            duration_s = float(_opt_float(mrow.get("duration")) or _opt_float(crec.get("duration")) or 0.0)
-            flow_duration_ms = int(round(duration_s * 1000.0))
-
-            orig_pkts = int(_opt_int(mrow.get("orig_pkts")) or 0)
-            resp_pkts = int(_opt_int(mrow.get("resp_pkts")) or 0)
-            orig_bytes = int(_opt_int(mrow.get("orig_bytes")) or 0)
-            resp_bytes = int(_opt_int(mrow.get("resp_bytes")) or 0)
-
-            bytes_ratio = float((orig_bytes + 1.0) / (resp_bytes + 1.0))
-            pkts_ratio = float((orig_pkts + 1.0) / (resp_pkts + 1.0))
-            throughput = float((orig_bytes * 8.0) / max(duration_s, 1e-6))
-
-            sec_proto = _opt_clean_str(mrow.get("security_proto"))
-            is_tls_port = int(dst_port in TLS_LAB_PORTS)
-            is_ssh_port = int(dst_port in SSH_LAB_PORTS)
-
-            # TLS / X.509 L5/L6 enrichment
-            tls_version = _opt_clean_str(mrow.get("tls_version")) or (
-                _opt_clean_str(srec.get("version")) if srec else None
-            )
-            tls_cipher = _opt_clean_str(mrow.get("tls_cipher")) or (
-                _opt_clean_str(srec.get("cipher")) if srec else None
-            )
-            tls_curve = _opt_clean_str(mrow.get("tls_curve")) or (
-                _opt_clean_str(srec.get("curve")) if srec else None
-            )
-            session_resumed = _opt_bool(mrow.get("resumed"))
-            if session_resumed is None and srec is not None:
-                session_resumed = _opt_bool(srec.get("resumed"))
-
-            handshake_status = _opt_clean_str(mrow.get("handshake_status"))
-            if handshake_status is None and srec is not None and _opt_bool(srec.get("established")) is True:
-                handshake_status = "established"
-
-            cert_observed = _opt_int(mrow.get("cert_observed"))
-            cert_matches_enrolled = _opt_int(mrow.get("cert_matches_enrolled"))
-
-            leaf_fp: Optional[str] = None
-            xrec: Optional[Mapping[str, Any]] = None
-            if srec is not None and isinstance(srec.get("cert_chain_fps"), list) and len(srec["cert_chain_fps"]) > 0:
-                leaf_fp = str(srec["cert_chain_fps"][0]).strip()
-                xrec = x509_by_fp.get(leaf_fp)
-
-            not_before = _opt_float(xrec.get("certificate.not_valid_before")) if xrec else None
-            not_after = _opt_float(xrec.get("certificate.not_valid_after")) if xrec else None
-            cert_status = _derive_cert_status(
-                cert_observed, cert_matches_enrolled, ts_epoch, not_before, not_after
-            )
-            cert_spki_token = f"spki_{leaf_fp[:24]}" if leaf_fp is not None else None
-
-            cert_chain_len = _opt_int(mrow.get("cert_chain_len"))
-            if cert_chain_len is None and srec is not None and isinstance(srec.get("cert_chain_fps"), list):
-                if len(srec["cert_chain_fps"]) > 0:
-                    cert_chain_len = len(srec["cert_chain_fps"])
-
-            cert_key_type = _opt_clean_str(mrow.get("cert_key_type")) or (
-                _opt_clean_str(xrec.get("certificate.key_type")) if xrec else None
-            )
-            cert_key_bits = _opt_int(mrow.get("cert_key_bits")) or (
-                _opt_int(xrec.get("certificate.key_length")) if xrec else None
-            )
-            cert_validity_days = _opt_float(mrow.get("cert_validity_days"))
-            if cert_validity_days is None and not_before is not None and not_after is not None:
-                cert_validity_days = float((not_after - not_before) / 86400.0)
-
-            # SSH L5/L6 enrichment
-            ssh_meta_avail = _opt_int(mrow.get("ssh_metadata_available"))
-            ssh_ver = _opt_int(mrow.get("ssh_version")) or (_opt_int(hrec.get("version")) if hrec else None)
-            ssh_kex_alg = _opt_clean_str(mrow.get("ssh_kex_alg")) or (
-                _opt_clean_str(hrec.get("kex_alg")) if hrec else None
-            )
-            ssh_cipher_alg = _opt_clean_str(mrow.get("ssh_cipher_alg")) or (
-                _opt_clean_str(hrec.get("cipher_alg")) if hrec else None
-            )
-            ssh_mac_alg = _opt_clean_str(mrow.get("ssh_mac_alg")) or (
-                _opt_clean_str(hrec.get("mac_alg")) if hrec else None
-            )
-            ssh_host_key_alg = _opt_clean_str(mrow.get("ssh_host_key_alg")) or (
-                _opt_clean_str(hrec.get("host_key_alg")) if hrec else None
-            )
-
+        df = build_session_features(raw_rows_unsorted, conn_by_uid, ssl_by_uid, ssh_by_uid,
+                                    x509_by_fp, window_id_map)
+        annotations = []
+        for mrow in raw_rows_unsorted:
             attack_label = str(mrow["attack_label"]).strip()
             binary_label = 0 if attack_label == "benign" else 1
-
-            rows.append(
-                {
-                    # Session & Context
-                    "session_id": sid,
-                    "event_id": f"evt_{sid}",
-                    "flow_order_id": int(flow_idx),
-                    "window_id": win_int,
-                    "time_bucket": win_int,
-                    "raw_window_id": raw_win,
-                    "ts_start": str(mrow["ts_start"]).strip(),
-                    "ts_epoch": ts_epoch,
-                    "src_host_token": str(mrow["src_host_token"]).strip(),
-                    "dst_host_token": str(mrow["dst_host_token"]).strip(),
-                    "src_role": str(mrow["src_role"]).strip(),
-                    "dst_role": str(mrow["dst_role"]).strip(),
-                    "episode": _opt_clean_str(mrow.get("episode")),
-                    "evidence_scope": str(mrow["evidence_scope"]).strip(),
-                    "proto_name": proto_name,
-                    # L3/L4 features (both Zeek & NF-UQ aliases for Week 8B & Week 9-10)
-                    "proto": proto_num,
-                    "dst_port": dst_port,
-                    "conn_state": str(mrow["conn_state"]).strip(),
-                    "duration": duration_s,
-                    "flow_duration_ms": flow_duration_ms,
-                    "orig_pkts": orig_pkts,
-                    "resp_pkts": resp_pkts,
-                    "orig_bytes": orig_bytes,
-                    "resp_bytes": resp_bytes,
-                    "in_pkts": orig_pkts,
-                    "out_pkts": resp_pkts,
-                    "in_bytes": orig_bytes,
-                    "out_bytes": resp_bytes,
-                    "is_tls_port": is_tls_port,
-                    "is_ssh_port": is_ssh_port,
-                    "bytes_ratio": bytes_ratio,
-                    "pkts_ratio": pkts_ratio,
-                    "src_to_dst_avg_throughput": throughput,
-                    "previous_gap_in_window_s": _opt_float(mrow.get("previous_gap_in_window_s")),
-                    "recent_session_gap_std_s": _opt_float(mrow.get("recent_session_gap_std_s")),
-                    "recent_window_gap_std_s": _opt_float(mrow.get("recent_window_gap_std_s")),
-                    "prior_connections_50ms": int(_opt_int(mrow.get("prior_connections_50ms")) or 0),
-                    "prior_connections_100ms": int(_opt_int(mrow.get("prior_connections_100ms")) or 0),
-                    "prior_connections_250ms": int(_opt_int(mrow.get("prior_connections_250ms")) or 0),
-                    # L5/L6 TLS & X.509 features
-                    "security_proto": sec_proto,
-                    "tls_version": tls_version,
-                    "tls_cipher": tls_cipher,
-                    "tls_cipher_class": _map_with_table(tls_cipher, TLS_CIPHER_CLASS_MAP),
-                    "tls_curve": tls_curve,
-                    "tls_group_class": tls_curve,
-                    "session_resumed": (
-                        float(int(session_resumed)) if session_resumed is not None else np.nan
-                    ),
-                    "handshake_status": handshake_status,
-                    "cert_observed": float(cert_observed) if cert_observed is not None else np.nan,
-                    "cert_matches_enrolled": (
-                        float(cert_matches_enrolled) if cert_matches_enrolled is not None else np.nan
-                    ),
-                    "cert_status": cert_status,
-                    "cert_spki_token": cert_spki_token,
-                    "cert_chain_len": float(cert_chain_len) if cert_chain_len is not None else np.nan,
-                    "cert_key_type": cert_key_type,
-                    "cert_key_bits": float(cert_key_bits) if cert_key_bits is not None else np.nan,
-                    "cert_validity_days": cert_validity_days if cert_validity_days is not None else np.nan,
-                    # L5/L6 SSH features
-                    "ssh_metadata_available": (
-                        float(ssh_meta_avail) if ssh_meta_avail is not None else np.nan
-                    ),
-                    "ssh_proto_version": float(ssh_ver) if ssh_ver is not None else np.nan,
-                    "ssh_kex_alg": ssh_kex_alg,
-                    "ssh_kex_class": _map_with_table(ssh_kex_alg, SSH_KEX_CLASS_MAP),
-                    "ssh_cipher_alg": ssh_cipher_alg,
-                    "ssh_cipher_class": _map_with_table(ssh_cipher_alg, SSH_CIPHER_CLASS_MAP),
-                    "ssh_mac_alg": ssh_mac_alg,
-                    "ssh_mac_class": _map_with_table(ssh_mac_alg, SSH_MAC_CLASS_MAP),
-                    "ssh_host_key_alg": ssh_host_key_alg,
-                    # Behavioral & Graph Context
-                    "baseline_fp_prevalence": np.nan,
-                    "new_edge_score": float(_opt_float(mrow.get("new_edge_score")) or 0.0),
-                    "session_rate_5m": float(_opt_float(mrow.get("session_rate_5m")) or 0.0),
-                    "fanout_5m": float(_opt_float(mrow.get("fanout_5m")) or 0.0),
-                    "is_new_src_host": int(_opt_int(mrow.get("is_new_src_host")) or 0),
-                    "is_new_src_in_context": int(_opt_int(mrow.get("is_new_src_in_context")) or 0),
-                    # Ground Truth Columns (must be stripped before training / agent reasoning)
-                    "label": binary_label,
-                    "scenario_id": str(mrow["scenario_id"]).strip(),
-                    "attack_family": str(mrow["attack_family"]).strip(),
-                    "attack_label": attack_label,
-                    "attack_layers": _opt_clean_str(mrow.get("attack_layers")),
-                    "attack_mapping": _opt_clean_str(mrow.get("attack_mapping")),
-                    "attack_mapping_candidate": _opt_clean_str(mrow.get("attack_mapping_candidate")),
-                    "attack_mapping_status": str(mrow["attack_mapping_status"]).strip(),
-                    "ground_truth_source": str(mrow["ground_truth_source"]).strip(),
-                }
-            )
-
-        df = pd.DataFrame(rows)
-        # Deterministic dtypes for numeric columns
-        df["bytes_ratio"] = df["bytes_ratio"].astype(np.float32)
-        df["pkts_ratio"] = df["pkts_ratio"].astype(np.float32)
-        df["is_tls_port"] = df["is_tls_port"].astype(np.int8)
-        df["is_ssh_port"] = df["is_ssh_port"].astype(np.int8)
+            annotations.append({
+                "raw_window_id": str(mrow["window_id"]).strip(),
+                "episode": _opt_clean_str(mrow.get("episode")),
+                "evidence_scope": str(mrow["evidence_scope"]).strip(),
+                # Ground Truth Columns (must be stripped before training / agent reasoning)
+                "label": binary_label,
+                "scenario_id": str(mrow["scenario_id"]).strip(),
+                "attack_family": str(mrow["attack_family"]).strip(),
+                "attack_label": attack_label,
+                "attack_layers": _opt_clean_str(mrow.get("attack_layers")),
+                "attack_mapping": _opt_clean_str(mrow.get("attack_mapping")),
+                "attack_mapping_candidate": _opt_clean_str(mrow.get("attack_mapping_candidate")),
+                "attack_mapping_status": str(mrow["attack_mapping_status"]).strip(),
+                "ground_truth_source": str(mrow["ground_truth_source"]).strip(),
+            })
+        for name, pos in (("raw_window_id", "ts_start"), ("episode", "proto_name"),
+                          ("evidence_scope", "proto_name")):
+            df.insert(df.columns.get_loc(pos), name, [row.pop(name) for row in annotations])
+        df = pd.concat([df, pd.DataFrame(annotations)], axis=1)
         df["label"] = df["label"].astype(np.int64)
 
         df_split, split_summary = self.assign_temporal_host_splits(

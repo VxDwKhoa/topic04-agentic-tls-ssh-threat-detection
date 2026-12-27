@@ -58,6 +58,28 @@ class Stage7RetestVerifier:
         self.policy_guard = policy_guard or ScopePolicyGuard()
         self._retest_counter: int = 0
 
+    def review_recording(self, action: SimulatedActionRecord, observation: Optional[RetestObservation],
+                         simulator: InMemoryResponseSimulator) -> RetestResult:
+        """Compare recorded windows without treating a simulation as a real intervention."""
+        if observation is None:
+            outcome = "NO_LATER_WINDOW"
+            detail = "No later window for this source. Containment unverified."
+        else:
+            outcome = "ALERTS_PERSIST" if observation.post_alerted_flow_count else "NO_ALERT_IN_NEXT_WINDOW"
+            detail = (f"Recorded window {observation.window_id}, {observation.post_alerted_flow_count} "
+                      "fusion alerts. No causal effect inferred.")
+        simulator.record_audit_event(
+            stage="stage7_retest", event_type="RECORDED_WINDOW_REVIEW",
+            incident_id=action.incident_id, plan_id=action.plan_id, tier=action.tier,
+            environment=action.environment, target_host_token=action.target_host_token,
+            actor="stage7_retest_verifier", outcome=outcome,
+            details=observation.to_dict() if observation else {})
+        return RetestResult(
+            retest_id="review_" + action.action_record_id, incident_id=action.incident_id,
+            plan_id=action.plan_id, tier=action.tier, outcome=outcome, containment_verified=False,
+            false_positive_detected=False, auto_rollback_triggered=False,
+            rationale=detail, checked_at_utc=_utc_now_iso())
+
     def verify(
         self,
         action_record: SimulatedActionRecord,
