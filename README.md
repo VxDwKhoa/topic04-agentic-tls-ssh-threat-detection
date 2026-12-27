@@ -2,11 +2,13 @@
 
 Course: **NT219 / NT2205 — Cryptography and Applications**
 
-## Bản chạy cuối kỳ trên CPU
+## Môi trường và quy trình tái lập thực nghiệm trên CPU
 
-[Báo cáo và checklist](report/FINAL.md) · [Model cards](report/MODEL_CARDS.md) · [Một incident đầy đủ](report/final/example.json)
+Thực nghiệm sử dụng bộ dữ liệu Zeek đi kèm mã nguồn để huấn luyện và đánh giá mô hình Random Forest kết hợp với các quy tắc phát hiện. Quá trình xử lý diễn ra ngoại tuyến, không yêu cầu khóa API. [Báo cáo thực nghiệm](report/FINAL.md) trình bày phương pháp đánh giá và kết quả đối chiếu với các yêu cầu của đề tài. [Tài liệu mô hình](report/MODEL_CARDS.md) mô tả đặc trưng đầu vào, tham số huấn luyện và giới hạn áp dụng.
 
-Chạy từ gốc repo bằng Python 3.10 trên Linux. Môi trường Windows có thể dùng WSL.
+### Thiết lập môi trường và thực hiện thí nghiệm
+
+Môi trường tham chiếu sử dụng Python 3.10 trên Linux. Trên Windows, các lệnh tương ứng có thể thực thi trong Windows Subsystem for Linux (WSL). Thư mục làm việc là thư mục gốc của dự án.
 
 ```bash
 python3 -m venv .venv
@@ -19,9 +21,29 @@ python -m src.evaluation.release_experiments
 python -m pytest -q -rs
 ```
 
-Demo huấn luyện từ dữ liệu kèm repo và không cần API key. Đọc `build/final/summary.json` và `incidents.json` để xem lần chạy mới. `release.joblib` chứa model, cột mã hóa, ngưỡng và rules. Chỉ mở checkpoint do chính mình tạo. Phần thử nghiệm bổ sung xuất `experiments.json` và `response.json`. Các file `report/week*` là kết quả lịch sử. Dùng `report/final/` để đối chiếu bản này.
+### Kết quả thực nghiệm
 
-Để tái tạo tập NF-UQ lớn, đọc [hướng dẫn nguồn và quyền sử dụng](data/public_loaders/README.md). Bộ này độc lập với demo Zeek. Lệnh replay lịch sử cần chỉ định rõ `python -m src.response.demo_end_to_end --week9-report report/week9_incident_evidence_graphs.json`.
+Các chương trình đánh giá ghi kết quả vào thư mục `build/final/`.
+
+| Tệp | Nội dung |
+|---|---|
+| `summary.json` | Chỉ số đánh giá mô hình và thống kê sự cố |
+| `incidents.json` | Bằng chứng, kết quả xác minh và đề xuất phản hồi cho từng sự cố. [Ví dụ về một sự cố](report/final/example.json) |
+| `release.joblib` | Mô hình đã huấn luyện, danh sách đặc trưng sau mã hóa, trọng số, ngưỡng phân loại và bộ quy tắc |
+| `experiments.json` | Kết quả các thí nghiệm bổ sung về khả năng tổng quát hóa và ảnh hưởng của việc thiếu dữ liệu |
+| `response.json` | Kết quả đánh giá chính sách phản hồi trong môi trường mô phỏng |
+
+Để bảo đảm an toàn, chỉ sử dụng tệp `.joblib` có nguồn gốc đã được xác minh. Thư mục [`report/final/`](report/final/) lưu kết quả tham chiếu của phiên bản cuối kỳ. Các tệp `report/week*` ghi nhận kết quả theo từng giai đoạn phát triển.
+
+### Phạm vi dữ liệu và chế độ phát lại
+
+Thực nghiệm trên Zeek có thể thực hiện độc lập với bộ dữ liệu NF-UQ-NIDS-v2. [Tài liệu NF-UQ-NIDS-v2](data/public_loaders/README.md) trình bày nguồn dữ liệu, điều kiện sử dụng và quy trình tái tạo các tập huấn luyện, xác thực và kiểm thử.
+
+Chế độ phát lại sử dụng các sự cố đã lưu trong báo cáo tuần 9 để đánh giá quy trình phản hồi. Chế độ này không thực hiện lại bước phát hiện trên dữ liệu đầu vào.
+
+```bash
+python -m src.response.demo_end_to_end --week9-report report/week9_incident_evidence_graphs.json
+```
 
 ## 1. Core Principles & Non-Negotiables
 - **No Raw Layer-7 Application Payload (`SR-01`, `CR-06`)**: Strictly operates on L3/L4 flow metadata and L5/L6 cryptographic/session handshake metadata (TLS 1.3, X.509, SSH). Enforced via [`data/schemas/schema_allowlist.json`](data/schemas/schema_allowlist.json).
