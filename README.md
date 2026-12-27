@@ -1,14 +1,80 @@
-# Topic 04 — Agentic ML/DL for Metadata-Only TLS/SSH Threat Detection, Hunting & Response
+# Topic 04: Agentic ML/DL for Metadata-Only TLS/SSH Threat Detection, Hunting & Response
 
-**Mật mã học và ứng dụng · NT219/NT2205**
+Course: **NT219 / NT2205 — Cryptography and Applications**
 
-Đồ án nghiên cứu khả năng phát hiện và điều tra mối đe dọa trong lưu lượng TLS/SSH dựa trên metadata luồng mạng (L3/L4) và thông tin bắt tay (L5/L6). Hệ thống không giải mã lưu lượng hoặc lưu nội dung ứng dụng (L7).
+## 1. Core Principles & Non-Negotiables
+- **No Raw Layer-7 Application Payload (`SR-01`, `CR-06`)**: Strictly operates on L3/L4 flow metadata and L5/L6 cryptographic/session handshake metadata (TLS 1.3, X.509, SSH). Enforced via [`data/schemas/schema_allowlist.json`](data/schemas/schema_allowlist.json).
+- **End-to-End Reasoning Chain**:
+  $$\text{System Analysis} \rightarrow \text{Assets} \rightarrow \text{Threat Model} \rightarrow \text{Security Requirements} \rightarrow \text{Security Architecture} \rightarrow \text{Cryptographic Requirements} \rightarrow \text{Mechanisms} \rightarrow \text{Implementation} \rightarrow \text{Security Testing} \rightarrow \text{Evaluation}$$
 
-Thực nghiệm sử dụng [NF-UQ-NIDS-v2](data/public_loaders/README.md) để đánh giá trên dữ liệu luồng mạng và [dữ liệu Zeek phòng lab](data/lab_metadata/README.md) để khảo sát các đặc trưng TLS/SSH.
+---
 
-## Cài đặt và huấn luyện
+## 2. System & Trust Boundary Architecture
 
-Môi trường tham chiếu là Python 3.10 trên Linux hoặc WSL. Các lệnh sau chạy từ thư mục gốc của dự án.
+Chi tiết phân tích kiến trúc và bảng giả định tin cậy xem tại: [`report/system_trust_architecture.md`](report/system_trust_architecture.md).
+
+```mermaid
+flowchart TD
+    subgraph Z1["ZONE 1: Monitored Network (Untrusted)"]
+        C["Client / Endpoint Subnet"] <==>|"Encrypted TLS 1.3 / SSH"| S["Server / External Subnet"]
+    end
+
+    subgraph Z2["ZONE 2: Trusted Sensor Boundary"]
+        ZEEK["Zeek / Suricata / NetFlow Sensors<br/>(Payload logging OFF • No TLS Decryption)"]
+        Z1 -.->|"SPAN / TAP Mirror"| ZEEK
+    end
+
+    subgraph Z3["ZONE 3: Privacy & Feature Store Boundary"]
+        VAL["Privacy Filter & Schema Validator<br/>(schema_allowlist.json)"]
+        FS[("Metadata-Only Feature Store<br/>Zero Raw L7 Payload")]
+        ZEEK --> VAL --> FS
+    end
+
+    subgraph Z4["ZONE 4: Detection & Agentic Hunting"]
+        DET["Rules + Tabular ML (XGBoost) + Sequence/Anomaly Models"]
+        AGENT["Threat-Hunting AI Agent + Evidence Graph + MITRE ATT&CK"]
+        FS --> DET --> AGENT
+    end
+
+    subgraph Z5["ZONE 5: High-Trust Response Controller"]
+        PLAN["Policy-Constrained Response Planner"]
+        LAB["Lab Auto Bounded Containment"]
+        GATE{{"Production Human Approval Gate<br/>+ Rollback + Re-test"}}
+        AGENT --> PLAN
+        PLAN --> LAB & GATE
+    end
+```
+
+---
+
+## 3. Repository Structure
+```text
+topic04-agentic-tls-ssh-threat-detection/
+├── data/
+│   ├── public_loaders/       # NF-UQ, IoT-23, CESNET, CTU...
+│   ├── lab_metadata/         # JSON/Parquet only; no L7 raw payload
+│   ├── manifests/            # scenario ground truth
+│   └── schemas/              # schema_allowlist.json + privacy validator
+├── sensors/                  # Zeek/Suricata metadata configs
+├── src/
+│   ├── features/             # metadata extraction & fingerprinting (JA4/HASSH)
+│   ├── models/               # tabular/anomaly/sequence/graph
+│   ├── hunting/              # evidence graph + ATT&CK retrieval
+│   ├── agent/                # policy guard, planner, verifier
+│   └── response/             # simulator + bounded lab adapters
+├── experiments/              # configs, splits, ablations, logs
+├── tests/                    # privacy, policy, model, response tests
+├── docker/                   # container setups
+└── report/                   # system_trust_architecture.md & reports
+```
+
+---
+
+## 4. Hướng dẫn chạy demo
+
+### Chuẩn bị mô hình
+
+Môi trường tham chiếu sử dụng Python 3.10 trên Linux hoặc WSL. Các lệnh sau chạy từ thư mục gốc để cài đặt thư viện và tạo checkpoint `build/final/release.joblib` từ [dữ liệu Zeek phòng lab](data/lab_metadata/README.md).
 
 ```bash
 python3.10 -m venv .venv
@@ -18,11 +84,9 @@ python -m pip install -r requirements-lock.txt
 python -m src.evaluation.final_demo
 ```
 
-Lệnh cuối huấn luyện và đánh giá mô hình trên dữ liệu Zeek đi kèm. Các lần phân tích tiếp theo sử dụng lại `build/final/release.joblib`.
+### Phân tích Zeek log chưa gán nhãn
 
-## Phân tích Zeek log chưa gán nhãn
-
-Ví dụ dưới đây chạy ngoại tuyến với [10 phiên TLS/SSH mẫu](examples/zeek/). Để phân tích dữ liệu mới, thay `examples/zeek` bằng thư mục chứa `conn.log` và các tệp `ssl.log`, `ssh.log`, `x509.log` nếu có. Định dạng hỗ trợ gồm JSON Lines và TSV Zeek có dòng `#fields`.
+Lệnh sau sử dụng mô hình đã huấn luyện để phân tích [10 phiên TLS/SSH mẫu](examples/zeek/), điều tra cảnh báo và mô phỏng phản ứng.
 
 ```bash
 python -m src.response.demo_end_to_end \
@@ -31,12 +95,10 @@ python -m src.response.demo_end_to_end \
   --export-dir build/zeek-demo
 ```
 
-Random Forest và bộ quy tắc chấm điểm từng phiên. Agent nhóm cảnh báo theo nguồn và cửa sổ 5 phút, xác minh bằng chứng, ánh xạ MITRE ATT&CK khi đủ căn cứ và đề xuất phản ứng. Hệ thống mô phỏng phản ứng, sau đó kiểm tra cảnh báo ở cửa sổ tiếp theo của cùng nguồn. Mọi thay đổi trên mạng thật đều nằm ngoài phạm vi demo.
+Để phân tích dữ liệu mới, thay `examples/zeek` bằng thư mục chứa `conn.log` và các tệp `ssl.log`, `ssh.log`, `x509.log` nếu có. Hệ thống đọc JSON Lines hoặc TSV Zeek có dòng `#fields`.
 
-Gemini là tùy chọn để diễn giải sự cố bằng tiếng Việt. Sau khi cài `google-genai==2.33.0` và thiết lập biến môi trường `GEMINI_API_KEY`, thêm `--llm-provider gemini --llm-model gemini-3.6-flash --llm-language vi --llm-timeout 90` vào lệnh trên. Chế độ này gửi tóm tắt sự cố đã ẩn danh đến Gemini.
+Demo mặc định chạy ngoại tuyến. Để gửi tóm tắt sự cố đã ẩn danh đến Gemini, cài `google-genai==2.33.0`, thiết lập `GEMINI_API_KEY` và bổ sung `--llm-provider gemini --llm-model gemini-3.6-flash --llm-language vi --llm-timeout 90`.
 
-## Kết quả
+Thư mục `build/zeek-demo/` lưu bằng chứng và ánh xạ ATT&CK trong `incidents.json`, kết quả phản ứng và kiểm tra lại trong `demo_summary.json`, nhật ký xử lý trong `audit_trail.json`.
 
-Trong `build/zeek-demo/`, `incidents.json` chứa bằng chứng và ánh xạ ATT&CK. Tệp `demo_summary.json` tổng hợp quyết định phản ứng và kết quả kiểm tra lại. Nhật ký xử lý được lưu trong `audit_trail.json`.
-
-[Báo cáo và checklist](report/FINAL.md) · [Kiến trúc hệ thống](report/system_trust_architecture.md) · [Đặc tả mô hình](report/MODEL_CARDS.md)
+[Báo cáo và checklist](report/FINAL.md) · [Đặc tả mô hình](report/MODEL_CARDS.md)
