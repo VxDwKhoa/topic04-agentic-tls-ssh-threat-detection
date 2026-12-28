@@ -7,17 +7,17 @@ Combines:
      - `l3_l4_only` (19 L3/L4 flow metadata features)
      - `l5_l6_only` (25 L5/L6 TLS/X.509/SSH metadata features)
      - `full_l3_l4_l5_l6` (44 combined L3/L4 + L5/L6 features)
-  2. Authentic Kaggle model score exports (`zeek_{rf|iforest|lstm}_scores.parquet`)
+  2. Notebook model score exports (`zeek_{rf|iforest|lstm}_scores.parquet`)
      covering 100% of `val` (402 rows) and `test` (373 rows) of `zeek_lab_metadata_v1.parquet`.
   3. `CalibratedFusionModel` (from `src/models/fusion.py`) calibrated strictly on `val`
      for all 3 feature regimes, exporting the full-regime fusion checkpoint to:
-     `D:\Crypto\DoAn\Notebook\Checkpoint\week8b\zeek_calibrated_fusion.joblib`.
+     `build/experiments/week8b/zeek_calibrated_fusion.joblib`.
   4. Metadata / Crypto / Fingerprint Robustness Perturbation Suite on the real reloaded
-     Kaggle full checkpoints (`zeek_rf_full.joblib`, `zeek_iforest_full.joblib`, `zeek_lstm_full.pt`)
+     notebook checkpoints (`zeek_rf_full.joblib`, `zeek_iforest_full.joblib`, `zeek_lstm_full.pt`)
      + `zeek_calibrated_fusion.joblib` (`CR-02`, `CR-03`, `CR-04`, `CR-05`).
   5. Publication-ready Week 8 required artifacts:
-     - `report/week8_ablation_l34_vs_l56_fusion.json`
-     - `report/week8_ablation_l34_vs_l56_fusion.md`
+     - `build/experiments/week8b/week8_ablation_l34_vs_l56_fusion.json`
+     - `build/experiments/week8b/week8_ablation_l34_vs_l56_fusion.md`
 """
 
 from __future__ import annotations
@@ -90,6 +90,23 @@ def _discover_file(root: Path, filename: str) -> Path:
 def _label_series(df: pd.DataFrame) -> np.ndarray:
     col = "Label" if "Label" in df.columns else "label"
     return df[col].astype(int).to_numpy()
+
+
+def calibrate_rule_threshold(validation: pd.DataFrame, scores: np.ndarray) -> float:
+    """Maximize standalone rule F1 subject to no false alerts on benign validation renewals.
+
+    Scenario IDs select a validation cohort only. They never enter per-session scoring.
+    The fusion model uses continuous scores and calibrates its own threshold.
+    """
+    labels = _label_series(validation)
+    renewal = validation["scenario_id"].str.contains("cert_renewal", case=False, na=False).to_numpy(dtype=bool)
+    benign_renewal = scores[renewal & (labels == 0)]
+    grid = np.arange(30, 101) / 100
+    if benign_renewal.size:
+        grid = grid[grid > benign_renewal.max()]
+    if not len(grid):
+        raise ValueError("No rule threshold satisfies the validation renewal constraint")
+    return float(max(grid, key=lambda t: f1_score(labels, scores >= t, zero_division=0)))
 
 
 def compute_binary_metrics(
@@ -503,7 +520,7 @@ def run_week8b_fusion_ablation(
     df_val = df[df["split"] == "val"].reset_index(drop=True)
     df_test = df[df["split"] == "test"].reset_index(drop=True)
 
-    # 2. Load authentic Kaggle score exports and verify exact alignment
+    # 2. Load notebook score exports and verify exact alignment
     score_files = {
         "classifier": _discover_file(kaggle_week8b_dir, "zeek_rf_scores.parquet"),
         "anomaly": _discover_file(kaggle_week8b_dir, "zeek_iforest_scores.parquet"),
@@ -556,13 +573,8 @@ def run_week8b_fusion_ablation(
         s_rule_val, _ = rules_model.score_with_reasons(df_val)
         s_rule_test, _ = rules_model.score_with_reasons(df_test)
 
-        # Calibrate rule decision threshold on Val to maximize F1
-        best_r_f1, best_r_thr = -1.0, 0.5
         y_val = _label_series(df_val)
-        for thr in np.linspace(0.30, 0.85, 56):
-            f1_c = float(f1_score(y_val, (s_rule_val >= thr).astype(int), zero_division=0))
-            if f1_c > best_r_f1:
-                best_r_f1, best_r_thr = f1_c, float(thr)
+        best_r_thr = calibrate_rule_threshold(df_val, s_rule_val)
 
         comp_val = {
             "rule": s_rule_val,
@@ -633,7 +645,7 @@ def run_week8b_fusion_ablation(
     }
     joblib.dump(fusion_ckpt_payload, checkpoint_out_path)
 
-    # 5. Fingerprint & Crypto Metadata Robustness Suite on Reloaded Full Kaggle Checkpoints
+    # 5. Fingerprint & Crypto Metadata Robustness Suite on Reloaded Notebook Checkpoints
     rf_ckpt = joblib.load(kaggle_ckpt_files["classifier"])
     if_ckpt = joblib.load(kaggle_ckpt_files["anomaly"])
     lstm_ckpt = torch.load(kaggle_ckpt_files["sequence"], map_location="cpu", weights_only=True)
@@ -773,9 +785,9 @@ def _render_markdown_report(payload: Dict[str, Any]) -> str:
     }
     model_labels = [
         ("rules", "Rules Baseline"),
-        ("random_forest", "Random Forest (Kaggle)"),
-        ("isolation_forest", "Isolation Forest (Benign-only, Kaggle)"),
-        ("lstm", "PyTorch LSTM (Causal, Kaggle)"),
+        ("random_forest", "Random Forest"),
+        ("isolation_forest", "Isolation Forest (Benign-only)"),
+        ("lstm", "PyTorch LSTM (Causal)"),
         ("calibrated_fusion", "**Calibrated Fusion**"),
     ]
 
@@ -865,7 +877,7 @@ def _render_markdown_report(payload: Dict[str, Any]) -> str:
             "",
             "---",
             "",
-            "## Table 4 — Fingerprint, Crypto & Missing-Metadata Robustness (Reloaded Kaggle Full Checkpoints)",
+            "## Table 4 — Fingerprint, Crypto & Missing-Metadata Robustness (Reloaded Notebook Checkpoints)",
             "",
             "| Perturbation Scenario | Masked Columns | Fusion Test ROC-AUC | Fusion Test PR-AUC | Fusion Test F1 | Fusion Test FPR | FPR `tls_cert_renewal` |",
             "|---|---:|---:|---:|---:|---:|---:|",
@@ -885,6 +897,7 @@ def _render_markdown_report(payload: Dict[str, Any]) -> str:
 
 def build_arg_parser() -> argparse.ArgumentParser:
     repo_root = Path(__file__).resolve().parents[2]
+    work_dir = repo_root / "build" / "experiments" / "week8b"
     parser = argparse.ArgumentParser(
         description="Run Week 8B Zeek Lab Local Rules + Calibrated Fusion + Ablation & Robustness Suite."
     )
@@ -896,22 +909,22 @@ def build_arg_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--kaggle-week8b-dir",
         type=Path,
-        default=repo_root.parent / "Notebook" / "Checkpoint" / "week8b",
+        default=work_dir,
     )
     parser.add_argument(
         "--checkpoint-out",
         type=Path,
-        default=repo_root.parent / "Notebook" / "Checkpoint" / "week8b" / "zeek_calibrated_fusion.joblib",
+        default=work_dir / "zeek_calibrated_fusion.joblib",
     )
     parser.add_argument(
         "--report-json",
         type=Path,
-        default=repo_root / "report" / "week8_ablation_l34_vs_l56_fusion.json",
+        default=work_dir / "week8_ablation_l34_vs_l56_fusion.json",
     )
     parser.add_argument(
         "--report-md",
         type=Path,
-        default=repo_root / "report" / "week8_ablation_l34_vs_l56_fusion.md",
+        default=work_dir / "week8_ablation_l34_vs_l56_fusion.md",
     )
     parser.add_argument("--seed", type=int, default=42)
     return parser

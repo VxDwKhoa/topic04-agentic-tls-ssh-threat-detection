@@ -13,13 +13,17 @@ import pytest
 from src.models.run_week8b_zeek_fusion_ablation import (
     ABLATION_CONFIGS,
     ZeekRulesBaseline,
+    calibrate_rule_threshold,
     compute_binary_metrics,
     run_week8b_fusion_ablation,
 )
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DATASET_PATH = REPO_ROOT / "data" / "lab_metadata" / "zeek_lab_metadata_v1.parquet"
+LOCAL_WEEK8B_DIR = REPO_ROOT / "build/experiments/week8b"
 KAGGLE_WEEK8B_DIR = REPO_ROOT.parent / "Notebook" / "Checkpoint" / "week8b"
+if (LOCAL_WEEK8B_DIR / "zeek_calibrated_fusion.joblib").is_file():
+    KAGGLE_WEEK8B_DIR = LOCAL_WEEK8B_DIR
 FUSION_CKPT_PATH = KAGGLE_WEEK8B_DIR / "zeek_calibrated_fusion.joblib"
 REPORT_JSON_PATH = REPO_ROOT / "report" / "week8_ablation_l34_vs_l56_fusion.json"
 REPORT_MD_PATH = REPO_ROOT / "report" / "week8_ablation_l34_vs_l56_fusion.md"
@@ -47,7 +51,13 @@ def test_zeek_rules_baseline_three_regimes_and_cr02_renewal_safety() -> None:
     assert all(scores_full[i] >= 0.90 for i in untrusted_idx)
 
     # Renewal benign rows must have 0.0 FPR at calibrated threshold
-    renewal_metrics = compute_binary_metrics(df_test, scores_full, threshold=0.60)
+    df_val = df[df["split"] == "val"].reset_index(drop=True)
+    scores_val, _ = rules_full.score_with_reasons(df_val)
+    threshold = calibrate_rule_threshold(df_val, scores_val)
+    assert compute_binary_metrics(df_val, scores_val, threshold)["FPR_on_tls_cert_renewal"] == 0.0
+    assert all(scores_full[i] >= threshold for i in untrusted_idx)
+    renewal_metrics = compute_binary_metrics(df_test, scores_full, threshold)
+    assert renewal_metrics["n_tls_cert_renewal"] == 45
     assert renewal_metrics["FPR_on_tls_cert_renewal"] == 0.0
 
 
@@ -97,7 +107,7 @@ def test_week8b_ablation_report_json_md_and_fusion_checkpoint() -> None:
         assert heading in md_text
 
 
-@pytest.mark.skipif(not FUSION_CKPT_PATH.is_file(), reason="External Kaggle week8b checkpoints absent")
+@pytest.mark.skipif(not FUSION_CKPT_PATH.is_file(), reason="Run python experiments/run.py week8b to generate checkpoints")
 def test_week8b_fusion_checkpoint_portable_and_reproducible(tmp_path: Path) -> None:
     ckpt = joblib.load(FUSION_CKPT_PATH)
     assert isinstance(ckpt, dict)
@@ -114,5 +124,7 @@ def test_week8b_fusion_checkpoint_portable_and_reproducible(tmp_path: Path) -> N
         report_md_path=tmp_path / "week8b.md",
         seed=42,
     )
-    saved = json.loads(REPORT_JSON_PATH.read_text(encoding="utf-8"))
+    # Compare the rerun to the report produced with these exact checkpoints.
+    report = LOCAL_WEEK8B_DIR / REPORT_JSON_PATH.name if KAGGLE_WEEK8B_DIR == LOCAL_WEEK8B_DIR else REPORT_JSON_PATH
+    saved = json.loads(report.read_text(encoding="utf-8"))
     assert rerun["headline_comparison"] == saved["headline_comparison"]

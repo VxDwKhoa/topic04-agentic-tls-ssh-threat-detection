@@ -321,12 +321,16 @@ class MultiModelInferenceBundle:
         if_model: IsolationForestThreatModel,
         lstm_model: LSTMSequenceModel,
         transformer: FlowFeatureTransformer,
+        anomaly_transformer: Optional[FlowFeatureTransformer] = None,
+        sequence_transformer: Optional[FlowFeatureTransformer] = None,
     ) -> None:
         self.rules_model = rules_model
         self.rf_model = rf_model
         self.if_model = if_model
         self.lstm_model = lstm_model
         self.transformer = transformer
+        self.anomaly_transformer = anomaly_transformer or transformer
+        self.sequence_transformer = sequence_transformer or transformer
 
     @classmethod
     def from_checkpoint_root(
@@ -375,6 +379,8 @@ class MultiModelInferenceBundle:
             if_model=if_model,
             lstm_model=lstm_model,
             transformer=transformer,
+            anomaly_transformer=FlowFeatureTransformer.from_state(if_payload["transformer_state"]),
+            sequence_transformer=FlowFeatureTransformer.from_state(lstm_meta["transformer_state"]),
         )
 
     def compute_component_scores(
@@ -397,10 +403,14 @@ class MultiModelInferenceBundle:
         rf_probs = self.rf_model.predict_proba(X_scaled)
         s_classifier = np.asarray(rf_probs[:, 1] if rf_probs.ndim == 2 else rf_probs, dtype=np.float64)
 
-        if_ctx = self.if_model.predict_with_context(X_scaled, df_raw=df)
+        # The anomaly model is scaled using benign training flows only.
+        X_anomaly = self.anomaly_transformer.transform(df)
+        if_ctx = self.if_model.predict_with_context(X_anomaly, df_raw=df)
         s_anomaly = np.asarray(if_ctx["confidence"], dtype=np.float64)
 
-        s_sequence = align_lstm_sequence_scores_to_flows(df, X_scaled, self.lstm_model, batch_size=lstm_batch_size)
+        s_sequence = align_lstm_sequence_scores_to_flows(
+            df, self.sequence_transformer.transform(df), self.lstm_model, batch_size=lstm_batch_size
+        )
 
         scores = {
             "rule": np.clip(s_rule, 0.0, 1.0),

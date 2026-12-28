@@ -57,7 +57,9 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 RESPONSE_SRC_DIR = REPO_ROOT / "src" / "response"
 WEEK9_REPORT_PATH = REPO_ROOT / "report" / "week9_incident_evidence_graphs.json"
 WEEK10_REPORT_PATH = REPO_ROOT / "report" / "week10_response_policy_test_results.json"
-CHECKPOINT_ROOT = Path(r"D:\Crypto\DoAn\Notebook\Checkpoint")
+CHECKPOINT_ROOT = REPO_ROOT / "build/experiments/nfuq/full"
+if not (CHECKPOINT_ROOT / "week8/week8_calibrated_fusion.joblib").is_file():
+    CHECKPOINT_ROOT = REPO_ROOT.parent / "Notebook/Checkpoint"
 IPV4_REGEX = re.compile(
     r"(?<![0-9.])(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)(?![0-9.])"
 )
@@ -793,8 +795,8 @@ def test_demo_cli_interactive_mode_simulated_stdin() -> None:
 
 
 @pytest.mark.skipif(
-    not CHECKPOINT_ROOT.is_dir(),
-    reason=f"External Weeks 5-8 checkpoints not available at {CHECKPOINT_ROOT}",
+    not (CHECKPOINT_ROOT / "week8/week8_calibrated_fusion.joblib").is_file(),
+    reason="Run python experiments/run.py nfuq to generate checkpoints",
 )
 def test_week10_e2e_with_nfuq_sample_and_checkpoints(tmp_path: Path) -> None:
     # Full offline E2E pipeline: NF-UQ-NIDS-v2 -> ScopePolicyGuard -> Weeks 5-8 -> Week 9 -> Week 10

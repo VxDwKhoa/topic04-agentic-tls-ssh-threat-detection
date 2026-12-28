@@ -31,7 +31,7 @@ MANIFEST_AUDIT_PATH = REPO_ROOT / "data" / "public_loaders" / "sample_data" / "n
 SCHEMA_ALLOWLIST_PATH = REPO_ROOT / "data" / "schemas" / "schema_allowlist.json"
 NOTEBOOK_DIR = REPO_ROOT / "experiments"
 EXPERIMENTS_DIR = REPO_ROOT / "experiments"
-DEFAULT_LOCAL_CHECKPOINT_DIR = WORKSPACE_ROOT / "Notebook" / "Checkpoint"
+DEFAULT_LOCAL_CHECKPOINT_DIR = REPO_ROOT / "build" / "experiments" / "nfuq" / "sample"
 
 KAGGLE_DATASET_DIR = "/kaggle/input/datasets/vxdwkhoa/Dataset_NF/NF-UQ-NIDS-v2"
 KAGGLE_CHECKPOINT_DIR = "/kaggle/working/Checkpoint"

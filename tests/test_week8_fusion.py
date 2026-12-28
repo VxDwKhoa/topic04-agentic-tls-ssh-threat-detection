@@ -52,3 +52,26 @@ def test_calibrated_fusion_simplex_weights_decomposable_and_checkpoint(tmp_path:
     reloaded = CalibratedFusionModel.from_checkpoint(loaded)
     assert np.allclose(model.score_samples(scores), reloaded.score_samples(scores), atol=1e-6)
     assert np.array_equal(model.predict(scores), reloaded.predict(scores))
+
+
+def test_component_scores_use_each_training_transformer(monkeypatch):
+    """The anomaly scaler is fitted only on benign rows, unlike the RF scaler."""
+    from types import SimpleNamespace
+    import pandas as pd
+    from src.models import fusion
+
+    def scaler(value):
+        return SimpleNamespace(transform=lambda frame: np.full((len(frame), 1), value))
+
+    bundle = fusion.MultiModelInferenceBundle(
+        rules_model=SimpleNamespace(predict_with_reasons=lambda df: {"scores": [0], "reason_codes": [[]]}),
+        rf_model=SimpleNamespace(predict_proba=lambda x: x[:, 0]),
+        if_model=SimpleNamespace(predict_with_context=lambda x, df_raw: {"confidence": x[:, 0], "reason_codes": [[]]}),
+        lstm_model=object(),
+        transformer=scaler(0.1),
+        anomaly_transformer=scaler(0.2),
+        sequence_transformer=scaler(0.3),
+    )
+    monkeypatch.setattr(fusion, "align_lstm_sequence_scores_to_flows", lambda df, x, model, batch_size: x[:, 0])
+    scores, _ = bundle.compute_component_scores(pd.DataFrame({"row": [1]}))
+    np.testing.assert_allclose([scores[k][0] for k in COMPONENT_NAMES], [0, 0.1, 0.2, 0.3])

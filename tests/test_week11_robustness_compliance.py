@@ -44,6 +44,8 @@ HAS_NFUQ_CKPTS = (
     and (CHECKPOINT_ROOT / "week5" / "results" / "Checkpoint" / "week5_rf_binary.joblib").is_file()
 )
 HAS_FULL_NFUQ = NFUQ_FULL_TEST.is_file()
+LOCAL_WEEK8B = REPO_ROOT / "build/experiments/week8b/zeek_calibrated_fusion.joblib"
+LOCAL_NFUQ = REPO_ROOT / "build/experiments/nfuq/full/week8/week8_calibrated_fusion.joblib"
 
 
 def test_week11_cli_fail_fast_when_external_artifacts_missing(tmp_path: Path) -> None:
@@ -476,7 +478,7 @@ def test_audit_source_directory_negative_and_rglob_detection(tmp_path: Path) -> 
     assert fstr_res["secret_leaks"] >= 1
 
 
-@pytest.mark.skipif(not HAS_WEEK8B_CKPTS, reason="External Week 8B checkpoints absent")
+@pytest.mark.skipif(not (LOCAL_WEEK8B.is_file() or HAS_WEEK8B_CKPTS), reason="Missing Week 8B models")
 def test_week11_zeek_temporal_and_missing_feature_fallback(tmp_path: Path) -> None:
     cfg = Week11Config(
         report_json_path=tmp_path / "w11.json",
@@ -490,15 +492,15 @@ def test_week11_zeek_temporal_and_missing_feature_fallback(tmp_path: Path) -> No
     exp1 = runner.run_experiment1_temporal_drift(inv)
     zeek_1a = exp1["zeek_lab"]
     assert zeek_1a["status"] == "completed"
-    if WEEK8B_REPORT_JSON.is_file():
-        w8_rules_test = json.loads(WEEK8B_REPORT_JSON.read_text(encoding="utf-8"))[
-            "ablation_results"
-        ]["full_l3_l4_l5_l6"]["models"]["rules"]["test"]
-        w11_rules_test = zeek_1a["test_overall"]["rule"]
-        assert w11_rules_test["FPR_on_tls_cert_renewal"] == 0.0
-        assert w11_rules_test["F1"] == w8_rules_test["F1"] == 0.591928
-        assert w11_rules_test["fp"] == w8_rules_test["fp"] == 36
-        assert w11_rules_test["FPR"] == w8_rules_test["FPR"] == 0.142857
+    # Compare the live model to its own Week 8B run. The archived metrics
+    # are checked separately in test_week11_saved_reports_schema_self_audit_and_determinism.
+    w8_rules_test = json.loads(cfg.week8b_report_json.read_text(encoding="utf-8"))[
+        "ablation_results"
+    ]["full_l3_l4_l5_l6"]["models"]["rules"]["test"]
+    w11_rules_test = zeek_1a["test_overall"]["rule"]
+    assert w11_rules_test["FPR_on_tls_cert_renewal"] == 0.0
+    for key in ("F1", "fp", "FPR"):
+        assert w11_rules_test[key] == w8_rules_test[key]
     strat = zeek_1a["stratified_chronological_tertiles"]["buckets"]
     for bname in ("early", "middle", "late"):
         fm = strat[bname]["calibrated_fusion"]
@@ -538,11 +540,10 @@ def test_week11_zeek_temporal_and_missing_feature_fallback(tmp_path: Path) -> No
     assert fb["fusion_test"]["ROC-AUC"] > regimes["random_l5_l6_100pct"]["fusion_test"]["ROC-AUC"]
 
 
-@pytest.mark.skipif(not HAS_NFUQ_CKPTS, reason="External Weeks 5-8A NF-UQ checkpoints absent")
+@pytest.mark.skipif(not (LOCAL_NFUQ.is_file() or HAS_NFUQ_CKPTS), reason="Missing NF-UQ models")
 def test_week11_cross_dataset_and_nfuq_temporal_sample_or_full(tmp_path: Path) -> None:
     cfg = Week11Config(
-        nfuq_dataset_dir=NFUQ_FULL_TEST.parent.parent if HAS_FULL_NFUQ else NFUQ_SAMPLE,
-        nfuq_max_eval_rows=3000 if HAS_FULL_NFUQ else None,
+        nfuq_max_eval_rows=3000,
         report_json_path=tmp_path / "w11.json",
         report_md_path=tmp_path / "w11.md",
         seed=42,

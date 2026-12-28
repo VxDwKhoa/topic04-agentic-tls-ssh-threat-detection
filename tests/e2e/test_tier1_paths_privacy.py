@@ -138,7 +138,10 @@ def test_path_resolver_checkpoint_dir_kaggle_vs_local(monkeypatch):
 
     # Local fallback checkpoint dir when /kaggle/working does not exist
     with temporary_env_vars({"TOPIC04_DATA_DIR": None, "TOPIC04_CHECKPOINT_DIR": None}):
-        resolved_local = PathResolver.resolve()
+        resolved_local = PathResolver.resolve(prefer_sample=True)
+        default = PathResolver.resolve()
+        mode = "sample" if default.is_sample_mode else "full"
+        assert default.checkpoint_dir == DEFAULT_LOCAL_CHECKPOINT_DIR.parent / mode
 
     assert Path(resolved_local.checkpoint_dir).resolve() == DEFAULT_LOCAL_CHECKPOINT_DIR.resolve()
 

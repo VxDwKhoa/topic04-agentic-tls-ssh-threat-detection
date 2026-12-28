@@ -38,7 +38,9 @@ from src.hunting import (
 from src.utils.config import PathResolver
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-CHECKPOINT_ROOT = Path(r"D:\Crypto\DoAn\Notebook\Checkpoint")
+CHECKPOINT_ROOT = REPO_ROOT / "build/experiments/nfuq/full"
+if not (CHECKPOINT_ROOT / "week8/week8_calibrated_fusion.joblib").is_file():
+    CHECKPOINT_ROOT = REPO_ROOT.parent / "Notebook/Checkpoint"
 REPORT_PATH = REPO_ROOT / "report" / "week9_incident_evidence_graphs.json"
 
 
@@ -616,8 +618,8 @@ def test_synthetic_zeek_l5_l6_rules_and_policy_tiers() -> None:
 
 
 @pytest.mark.skipif(
-    not CHECKPOINT_ROOT.is_dir(),
-    reason=f"External Weeks 5-8 checkpoints not available at {CHECKPOINT_ROOT}",
+    not (CHECKPOINT_ROOT / "week8/week8_calibrated_fusion.joblib").is_file(),
+    reason="Run python experiments/run.py nfuq to generate checkpoints",
 )
 def test_end_to_end_nfuq_sample_with_trained_checkpoints_and_report() -> None:
     paths = PathResolver.resolve(prefer_sample=True)

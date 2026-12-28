@@ -77,7 +77,11 @@ topic04-agentic-tls-ssh-threat-detection/
 │   ├── response/             # CLI, phê duyệt, mô phỏng phản ứng và kiểm tra lại
 │   ├── evaluation/           # Huấn luyện, đánh giá và kiểm tra dữ liệu
 │   └── utils/                # Cấu hình dùng chung
-├── experiments/              # Notebook thực nghiệm
+├── experiments/              # Notebook và chương trình chạy thực nghiệm
+│   ├── configs/              # Các nhóm thí nghiệm và thứ tự chạy
+│   ├── splits/               # Thống kê phân tập và mã kiểm tra dữ liệu
+│   ├── ablations/            # Kết quả so sánh các nhóm đặc trưng Zeek
+│   └── logs/                 # Kết quả huấn luyện và đánh giá tham chiếu
 ├── tests/                    # Kiểm thử từng thành phần
 │   └── e2e/                  # Kiểm thử toàn bộ quy trình
 ├── report/                   # Báo cáo và đặc tả mô hình
@@ -184,4 +188,4 @@ Mỗi sự cố gồm các phiên của cùng máy nguồn trong cửa sổ 5 ph
 
 `--max-incidents 1` chỉ chuyển sự cố có điểm cao nhất sang bước diễn giải và phản ứng. Giá trị `0` xử lý tất cả. Nếu không có phiên đạt ngưỡng, chương trình không gọi Gemini.
 
-[Báo cáo và checklist](report/FINAL.md) · [Đặc tả mô hình](report/MODEL_CARDS.md) · [Thực nghiệm NF-UQ-NIDS-v2](data/public_loaders/README.md)
+[Chạy lại thực nghiệm](experiments/README.md) · [Báo cáo và checklist](report/FINAL.md) · [Đặc tả mô hình](report/MODEL_CARDS.md) · [Thực nghiệm NF-UQ-NIDS-v2](data/public_loaders/README.md)

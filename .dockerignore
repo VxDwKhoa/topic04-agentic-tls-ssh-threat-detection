@@ -18,6 +18,9 @@
 !data/public_loaders/sample_data/nfuq_sample_1500.parquet
 !examples/zeek/*.jsonl
 !experiments/*.ipynb
+!experiments/*.py
+!experiments/README.md
+!experiments/*/*.json
 !report/week*.json
 !report/final/*.json
 !report/**/*.md
