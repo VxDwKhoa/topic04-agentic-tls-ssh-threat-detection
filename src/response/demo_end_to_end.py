@@ -296,13 +296,16 @@ class EndToEndDemoRunner:
                 self._emit(field("Checksums", stats["checksum_status"]))
                 counts = stats["tcp_checksums"]
                 if counts:
-                    self._emit(field("TCP packets", f"{counts['bad']} bad checksum | {counts['good']} valid "
-                                     f"| {counts['other']} other"))
+                    partial = f" | {counts['partial']} partial" if "partial" in counts else ""
+                    self._emit(field("TCP packets", f"{counts['bad']} bad checksum | {counts['good']} valid"
+                                     f"{partial} | {counts['other']} other"))
                 else:
                     self._emit(field("Warning", "TCP checksum audit unavailable. Check TShark installation."))
                 if stats["checksum_status"] == "errors_detected":
                     self._emit(field("Warning", "Invalid TCP checksums detected. "
                                      "Replies may be missing. Compare with --ignore-checksums."))
+                elif stats["checksum_status"] == "partial_checksums":
+                    self._emit(field("Warning", "Partial checksums may reflect offloading. Compare with --ignore-checksums."))
                 elif self.ignore_checksums:
                     self._emit(field("Warning", "Checksum validation disabled for this offline comparison."))
             protocols = ", ".join(f"{value} {key.upper()}" for key, value in stats["protocols"].items())

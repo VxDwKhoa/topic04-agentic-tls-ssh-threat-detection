@@ -111,7 +111,8 @@ def test_pcap_conversion_and_cleanup(tmp_path, checkpoint, monkeypatch):
 
     def convert(argv, *, cwd, env, **kw):
         if "tcp.checksum.status" in argv:
-            kw["stdout"].write(b"0\n1\n0\n")
+            assert "tcp.checksum.partial" in argv
+            kw["stdout"].write(b"0\t\n1\t\n0\t\n1\t1\n")
             return
         assert argv == ["/opt/zeek/bin/zeek", "-r", str(capture), str(ROOT / "sensors/local.zeek")]
         assert "GEMINI_API_KEY" not in env and kw["check"]
@@ -126,7 +127,7 @@ def test_pcap_conversion_and_cleanup(tmp_path, checkpoint, monkeypatch):
     report = json.loads((out / "demo_summary.json").read_text())
     assert report["source"] == "pcap_zeek"
     assert report["detection"]["checksum_status"] == "errors_detected"
-    assert report["detection"]["tcp_checksums"] == {"good": 1, "bad": 2, "other": 0}
+    assert report["detection"]["tcp_checksums"] == {"good": 1, "bad": 2, "other": 0, "partial": 1}
     assert report["detection"]["protocols"] == {"ssh": 9, "tls": 1}
     assert report["incidents_processed"] == 1
     assert report["incident_summaries"][0]["retest_outcome"] == "ALERTS_PERSIST"
@@ -207,3 +208,16 @@ def test_syn_history_and_checksum_opt_in(tmp_path, monkeypatch):
     assert load_sensor(EXAMPLE).syn_only_observed.isna().all()
     with pytest.raises(SystemExit):
         main(["--zeek-dir", str(EXAMPLE), "--ignore-checksums"])
+
+def test_tshark_without_partial_field(tmp_path, monkeypatch):
+    from src.features import pcap
+    monkeypatch.setattr(pcap.shutil, "which", lambda name: "/usr/bin/tshark")
+
+    def tshark(argv, **kwargs):
+        if "tcp.checksum.partial" in argv:
+            raise pcap.subprocess.CalledProcessError(1, argv)
+        kwargs["stdout"].write(b"1\n0\n2\n")
+
+    monkeypatch.setattr(pcap.subprocess, "run", tshark)
+    counts = pcap.tcp_checksum_counts(tmp_path / "mock.pcap", tmp_path, {})
+    assert counts == {"bad": 1, "good": 1, "other": 1}

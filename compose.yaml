@@ -1,0 +1,51 @@
+name: topic04
+
+x-common: &common
+  image: topic04:local
+  pull_policy: never
+  user: "${TOPIC04_UID:-1000}:${TOPIC04_GID:-1000}"
+  network_mode: none
+  read_only: true
+  tmpfs:
+    - /tmp:mode=1777
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  init: true
+
+x-analysis: &analysis
+  <<: *common
+  volumes:
+    - ./input:/input:ro
+    - ./models:/models:ro
+    - ./output:/output
+
+services:
+  train:
+    <<: *common
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    entrypoint: [python, -m, docker.entrypoint, train]
+    volumes:
+      - ./models:/models
+      - ./output:/output
+  demo:
+    <<: *analysis
+    entrypoint: [python, -m, docker.entrypoint, demo]
+  inference:
+    <<: *analysis
+    entrypoint: [python, -m, docker.entrypoint, inference]
+  gemini:
+    <<: *analysis
+    network_mode: bridge
+    entrypoint: [python, -m, docker.entrypoint, gemini]
+    environment:
+      - GEMINI_API_KEY
+  evaluate:
+    <<: *common
+    entrypoint: [python, -m, docker.entrypoint, evaluate]
+    volumes:
+      - ./output:/output
+  test:
+    <<: *common
+    entrypoint: [python, -m, docker.entrypoint, test]

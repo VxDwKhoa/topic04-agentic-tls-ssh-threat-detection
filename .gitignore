@@ -23,6 +23,13 @@ dist/
 Checkpoint/
 
 # Local Zeek inputs and inference exports
-/input/
-/output/
+/input/*
+!/input/pcap/
+!/input/zeek/
+/input/*/*
+!/input/*/.gitkeep
+/models/*
+!/models/.gitkeep
+/output/*
+!/output/.gitkeep
 *.log

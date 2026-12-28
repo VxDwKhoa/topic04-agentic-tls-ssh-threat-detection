@@ -121,3 +121,22 @@ Thư mục `build/zeek-demo/` lưu bằng chứng và ánh xạ ATT&CK trong `in
 Số phiên, số cổng đích và tỷ lệ phản hồi được tính trên toàn bộ cụm nguồn trong cửa sổ 5 phút. `Fusion alerts` đếm phiên đạt ngưỡng mô hình. `Agent flagged` bao gồm cả phiên kích hoạt quy tắc. Đồ thị bằng chứng giữ tối đa 50 phiên. Chỉ số `SYN-only` dựa trên trường `history` của Zeek và hiển thị `N/A` khi thiếu dữ liệu. Ánh xạ ATT&CK mô tả hành vi quan sát được, chưa đủ để xác nhận ý đồ xâm nhập.
 
 [Báo cáo và checklist](report/FINAL.md) · [Đặc tả mô hình](report/MODEL_CARDS.md)
+
+## 5. Chạy bằng Docker Compose
+
+Từ thư mục gốc, thực hiện lần lượt các lệnh sau để tạo image, huấn luyện mô hình và phân tích dữ liệu mẫu.
+
+```bash
+docker compose build
+docker compose run --rm train
+docker compose run --rm demo
+```
+
+Checkpoint `models/release.joblib` được dùng lại cho các lần phân tích tiếp theo. Mỗi lần chạy tạo một thư mục riêng trong `output/`.
+
+```bash
+docker compose run --rm inference --zeek-dir /input/zeek
+docker compose run --rm inference --pcap /input/pcap/capture.pcap
+```
+
+Dữ liệu đầu vào được đặt trong `input/zeek/` hoặc `input/pcap/`. [Hướng dẫn Docker](docker/README.md) trình bày cách dùng Gemini, đánh giá mô hình và kiểm thử.

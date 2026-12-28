@@ -16,19 +16,35 @@ def tcp_checksum_counts(capture, work, env):
     tshark = shutil.which("tshark")
     if not tshark:
         return None
+    command = [str(Path(tshark).absolute()), "-n", "-r", str(capture), "-o", "tcp.check_checksum:TRUE",
+               "-Y", "tcp", "-T", "fields", "-E", "occurrence=f", "-e", "tcp.checksum.status"]
+    # Newer TShark versions report partial offloaded checksums as status 1.
+    # Older versions lack the partial field and report them as bad.
     with TemporaryFile(dir=work) as statuses:
-        try:
-            subprocess.run(
-                [str(Path(tshark).absolute()), "-n", "-r", str(capture), "-o", "tcp.check_checksum:TRUE",
-                 "-Y", "tcp", "-T", "fields", "-E", "occurrence=f", "-e", "tcp.checksum.status"],
-                cwd=work, env=env, check=True, timeout=600, stdin=subprocess.DEVNULL,
-                stdout=statuses, stderr=subprocess.DEVNULL)
-        except (subprocess.SubprocessError, OSError):
-            return None
+        for extra in (["-e", "tcp.checksum.partial"], []):
+            try:
+                subprocess.run(command + extra, cwd=work, env=env, check=True, timeout=600,
+                               stdin=subprocess.DEVNULL, stdout=statuses, stderr=subprocess.DEVNULL)
+                break
+            except subprocess.CalledProcessError:
+                if not extra:
+                    return None
+                statuses.seek(0)
+                statuses.truncate()
+            except (subprocess.TimeoutExpired, OSError):
+                return None
         statuses.seek(0)
-        counts = Counter(line.strip() for line in statuses)
-    return {"bad": counts[b"0"], "good": counts[b"1"],
-            "other": sum(counts.values()) - counts[b"0"] - counts[b"1"]}
+        counts = Counter()
+        for line in statuses:
+            status, _, partial = line.strip().partition(b"\t")
+            if partial == b"1":
+                counts["partial"] += 1
+            else:
+                counts[{b"0": "bad", b"1": "good"}.get(status, "other")] += 1
+    result = {key: counts[key] for key in ("bad", "good", "other")}
+    if extra:
+        result["partial"] = counts["partial"]
+    return result
 
 
 def load_pcap(capture: Path, *, ignore_checksums=False):
@@ -72,6 +88,8 @@ def load_pcap(capture: Path, *, ignore_checksums=False):
         frame.attrs["tcp_checksums"] = counts
         if ignore_checksums:
             status = "ignored"
+        elif counts and not counts["bad"] and counts.get("partial"):
+            status = "partial_checksums"
         elif not counts or not (counts["bad"] + counts["good"]):
             status = "not_assessed"
         else:
