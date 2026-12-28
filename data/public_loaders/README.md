@@ -1,120 +1,107 @@
-# NF-UQ-NIDS-v2 — Public L3/L4 Flow Dataset Loader & Multi-Model Split Documentation
+# Sử dụng bộ dữ liệu NF-UQ-NIDS-v2
 
-Tài liệu này mô tả quy trình **Tiền xử lý (Preprocessing)**, **Ẩn danh & Loại bỏ Layer-7 (Privacy Normalizer & L7-Exclusion)**, và **Chiến lược Chia tập Dữ liệu Đa mô hình (Multi-Model Split Strategy)** cho bộ dữ liệu công khai **`NF-UQ-NIDS-v2`** trong đề tài **Topic 04 (NT219 / NT2205)**.
+Bộ dữ liệu này dùng để đánh giá khả năng phát hiện bất thường từ đặc trưng luồng mạng L3/L4. Có thể chạy [demo Zeek hoặc PCAP](../../README.md#4-chạy-bằng-docker-compose) mà không cần tải NF-UQ. Dữ liệu NF-UQ không có thông tin bắt tay TLS/SSH để kiểm tra chính sách mã hóa.
 
-## Nguồn và điều kiện sử dụng
+## 1. Xem mẫu có sẵn
+
+Dự án kèm [1.500 dòng mẫu](sample_data/nfuq_sample_1500.parquet) và [biên bản kiểm tra](sample_data/nfuq_manifest_and_audit.json). Sau khi [cài môi trường Python](../../README.md#5-chạy-bằng-python), chạy từ thư mục gốc để xem số dòng, số cột và phân bố nhãn.
+
+```bash
+python - <<'PY'
+import pandas as pd
+
+sample = pd.read_parquet("data/public_loaders/sample_data/nfuq_sample_1500.parquet")
+print(sample.shape)
+print(sample["label"].value_counts())
+PY
+```
+
+Kết quả mong đợi là 1.500 dòng và 52 cột, với 338 dòng mang nhãn 0 và 1.162 dòng mang nhãn 1. Các kết quả đánh giá dưới đây được tính trên tập lớn hơn.
+
+## 2. Nguồn và điều kiện sử dụng
 
 [NF-UQ-NIDS-v2, University of Queensland, 2023](https://doi.org/10.48610/631a24a). [Hồ sơ quyền sử dụng](https://researchdata.edu.au/nf-uq-nids-v2/3370545) cho phép nghiên cứu học thuật có trích dẫn. Mục đích thương mại cần thỏa thuận với tác giả. Không mặc định có quyền phát hành lại dữ liệu. Trích dẫn M. Sarhan, S. Layeghy và M. Portmann, [Towards a Standard Feature Set for Network Intrusion Detection System Datasets](https://doi.org/10.1007/s11036-021-01843-0).
 
+[Bản lưu trên Google Drive](https://drive.google.com/drive/folders/1_rNbPntnbx4kgn4g1lp821sr9clSTst7) thuộc đợt xử lý trước và chưa được kiểm chứng với phiên bản hiện tại. Để tái lập thí nghiệm, sử dụng CSV từ nguồn công bố.
+
+## 3. Chuẩn bị dữ liệu và đánh giá
+
+Đặt tệp `NF-UQ-NIDS-v2.csv` trong thư mục `input/`. Chọn thư mục `build/nfuq/` mới hoặc di chuyển kết quả cũ trước khi chạy. Lệnh đánh giá cuối cùng đọc trực tiếp từ đường dẫn này.
+
 ```bash
-python data/public_loaders/preprocess_and_split_nfuq.py /path/to/NF-UQ-NIDS-v2.csv --output build/nfuq
+python data/public_loaders/preprocess_and_split_nfuq.py input/NF-UQ-NIDS-v2.csv --output build/nfuq
 python -m src.evaluation.release_audit --external build/nfuq > build/audit_full.json
 python -m src.evaluation.nfuq_holdout
 ```
 
-Chạy từ gốc repo với thư mục đích mới. Bộ lọc bỏ L7_PROTO, DNS và FTP ngay lúc đọc CSV. Khóa HMAC mặc định ngẫu nhiên theo tiến trình. Để tái lập token và lựa chọn host holdout, cấp cùng khóa ngẫu nhiên tối thiểu 32 byte qua biến môi trường TOPIC04_HMAC_KEY từ kho bí mật của lab. Không lưu khóa vào repo. Mẫu cũ trong Git được tạo bằng khóa demo trước đây đã công khai, chỉ dùng cho dữ liệu công khai. Số lượng từng split có thể khác giữa các khóa. Kiểm tra full bên dưới áp dụng cho bản tái tạo riêng. Bản Drive lịch sử chưa được kiểm chứng.
+[Chương trình tiền xử lý](preprocess_and_split_nfuq.py) đọc từng phần của CSV, lấy mẫu theo nhóm và ưu tiên các luồng qua cổng TLS/SSH. [Chương trình đánh giá](../../src/evaluation/nfuq_holdout.py) huấn luyện Isolation Forest bằng các phiên bình thường trong `train` và chọn ngưỡng ở phân vị 95% của các phiên bình thường trong `val`.
 
----
+| Tệp kết quả | Nội dung |
+|---|---|
+| `build/nfuq/metadata_manifest.json` | Danh sách đặc trưng, số dòng mỗi tập, thống kê chuẩn hóa trên tập huấn luyện và kiểm tra quyền riêng tư |
+| `build/audit_full.json` và `build/final/privacy.json` | Kết quả kiểm tra dữ liệu |
+| `build/final/nfuq.json` | Ngưỡng, tỷ lệ báo động giả và các chỉ số recall, average precision theo nhóm hành vi |
 
-## 🔗 1. Đường dẫn Tải Bộ Dữ liệu Đã Tiền xử lý & Chia tập (Google Drive)
+### Đối chiếu số liệu
 
-Do bộ dữ liệu sau khi chia có dung lượng **~93.43 MB** (`652,109` bản ghi ở định dạng nén `Parquet`), để giữ cho GitHub Repository gọn nhẹ, toàn bộ thư mục **`NF-UQ-NIDS-v2/`** được lưu trữ trên Google Drive của nhóm:
+[Lần chạy tham chiếu](../../report/final/nfuq.json) lấy 652.109 dòng từ 30 triệu dòng đầu của CSV. Ba nhóm `Worms`, `Shellcode` và `Ransomware` cùng một phần máy nguồn được dành riêng cho tập kiểm tra. Trong từng nhóm còn lại, các dòng được chia theo tỷ lệ 70/15/15 dựa trên thứ tự `flow_order_id`. Thứ tự này phản ánh vị trí trong CSV, không bảo đảm thứ tự thời gian thực.
 
-> 📁 **Google Drive Dataset Link (`NF-UQ-NIDS-v2/` — 93.43 MB):**  
-> 👉 **[Tải bộ dữ liệu NF-UQ-NIDS-v2 đã tiền xử lý tại Google Drive](https://drive.google.com/drive/folders/1_rNbPntnbx4kgn4g1lp821sr9clSTst7)**
+| Tập | Số dòng tham chiếu | Mục đích |
+|---|---:|---|
+| `train` | 420.897 | Huấn luyện |
+| `val` | 90.188 | Hiệu chỉnh ngưỡng |
+| `test` | 141.024 | Đánh giá trên dữ liệu giữ lại, gồm các nhóm chưa xuất hiện khi huấn luyện |
 
-*(Trong repository này cũng đã đính kèm sẵn một bản mẫu **`sample_data/nfuq_sample_1500.parquet`** gồm 1,500 dòng và biên bản kiểm định **`sample_data/nfuq_manifest_and_audit.json`** để giảng viên hoặc CI/CD runner có thể chạy kiểm thử ngay lập tức mà không cần tải full dataset).*
+Mặc định, mỗi tiến trình tạo khóa HMAC ngẫu nhiên. Khi khóa thay đổi, mã máy và số dòng từng tập có thể khác bảng trên. Để lặp lại cách chọn máy nguồn, cấp cùng một khóa ngẫu nhiên dài ít nhất 32 byte qua biến `TOPIC04_HMAC_KEY` từ kho bí mật của phòng lab. Giữ khóa ngoài dự án. Mẫu cũ trong Git dùng khóa demo đã công khai và chỉ dành cho dữ liệu công khai.
 
----
-
-## 🛡️ 2. Quy tắc Tiền xử lý & Tuân thủ "No Raw L7 Payload"
-
-Quá trình tiền xử lý được thực thi bởi script [`preprocess_and_split_nfuq.py`](preprocess_and_split_nfuq.py) và được kiểm định tự động bởi [`../schemas/privacy_validator.py`](../schemas/privacy_validator.py), bám sát các mục trong hướng dẫn Topic 04:
-
-1. **Loại bỏ hoàn toàn các trường mang ngữ nghĩa Layer-7 (`SR-01`, `CR-06`, Mục 13.4 Bước 7):**
-   - Đã cắt bỏ (`drop`) 5 cột L7/application semantics khỏi bản gốc `NF-UQ-NIDS-v2`:
-     `L7_PROTO`, `DNS_QUERY_ID`, `DNS_QUERY_TYPE`, `DNS_TTL_ANSWER`, `FTP_COMMAND_RET_CODE`.
-   - Kết quả chạy `privacy_validator.py`: **`passed_no_l7_audit: true` (0 violations trên 652,109 dòng)**.
-
-2. **Ẩn danh hóa định danh mạng (`Pseudonymization` — Mục 4, Mục 5, Mục 8, Mục 13.4 Bước 2):**
-   - Cột `IPV4_SRC_ADDR` và `IPV4_DST_ADDR` được băm một chiều bằng thuật toán **`HMAC-SHA256`** (16 ký tự hex prefix) thành **`src_host_token`** và **`dst_host_token`** (ví dụ: `host_8f1c9a04e2b371d0`), sau đó xóa bỏ hoàn toàn IP thô.
-   - Đảm bảo tính nhất quán (cùng 1 máy nguồn luôn có cùng `src_host_token`) để gom chuỗi thời gian cho mô hình **LSTM** và chia **Host Holdout**, nhưng không để lộ IP thật và ngăn mô hình học vẹt địa chỉ IP.
-
-3. **Chuẩn hóa Cổng & Đặc trưng L3/L4 (Mục 14 — 40 Numerical Features):**
-   - Chuyển `L4_SRC_PORT` thành **`src_port_class`** theo chuẩn RFC 6335 (`0`: well-known `0–1023`, `1`: registered `1024–49151`, `2`: ephemeral `49152–65535`).
-   - Giữ **`dst_port`** và tạo thêm cờ ngữ cảnh cổng dịch vụ mã hóa: **`is_tls_port`** (`443, 8443, 993, 995`), **`is_ssh_port`** (`22, 2222`), cùng tỷ lệ bất đối xứng luồng **`bytes_ratio`** và **`pkts_ratio`**.
-
----
-
-## 📊 3. Chiến lược Chia Tập Dữ liệu Đa Mô hình (Section 14 Split Rules)
-
-Từ 30 triệu dòng đầu tiên của file gốc `NF-UQ-NIDS-v2.csv` (13.7 GB), hệ thống trích mẫu phân tầng (**Stratified Subset — Mục 12**) thu được **`652,109` dòng** trải đều qua 30 cửa sổ thời gian (`window_id`) và 21 lớp lưu lượng, ưu tiên giữ lại các luồng qua cổng TLS/SSH.
-
-Bộ dữ liệu được chia theo **3 quy tắc bắt buộc của Mục 14**:
-
-| Tập dữ liệu (Split) | Số lượng bản ghi | Tỷ lệ | Quy tắc áp dụng (Section 14 Rules) |
-| :--- | :---: | :---: | :--- |
-| **`train/`** | **425,771** | ~65.3% | **Early Temporal Windows (70% đầu của mỗi lớp đã biết):** Chỉ gồm các host thông thường và các lớp tấn công đã biết. Dùng để fit `StandardScaler`, huấn luyện **Random Forest / XGBoost**, **LSTM**, và lọc `Benign` để fit **Isolation Forest**. |
-| **`val/`** | **91,230** | ~14.0% | **Middle Temporal Windows (15% giữa):** Dùng để tinh chỉnh siêu tham số và **Hiệu chuẩn ngưỡng báo động (Threshold Calibration — `SR-04`, Mục 10)**. |
-| **`test/`** | **135,108** | ~20.7% | **Later Temporal Windows (15% cuối) + Host Holdout (`183` hosts chưa từng xuất hiện ở Train) + Attack-Family Holdout (`635` dòng Unseen Attacks: `Worms`, `Shellcode`, `Ransomware`):** Đánh giá khả năng tổng quát hóa theo thời gian, thiết bị mới và tấn công Zero-day. |
-| **Tổng cộng** | **652,109** | **100%** | Đầy đủ 40 đặc trưng L3/L4 + 11 cột định danh/nhãn/ánh xạ MITRE ATT&CK. |
-
----
-
-## 🗂️ 4. Cấu trúc Thư mục `NF-UQ-NIDS-v2/` (Phục vụ cả Random Forest & LSTM)
-
-Một cấu trúc chia duy nhất phục vụ đồng thời **Mô hình Bảng (Random Forest / XGBoost / Isolation Forest)** và **Mô hình Chuỗi Thời gian (LSTM / 1D-CNN / GRU)**:
+## 4. Tra cứu tệp đã xử lý
 
 ```text
-NF-UQ-NIDS-v2/                          # Tổng dung lượng: ~93.43 MB
-├── metadata_manifest.json              # Thống kê số dòng, scaler (mean/std), biên bản kiểm định No-L7
-├── train/                              # 425,771 dòng
-│   ├── flows_tabular.parquet           # [Dùng cho Random Forest / XGBoost / Isolation Forest]
-│   ├── sequences_temporal/             # [Dùng cho LSTM / 1D-CNN] Chia thành 10 cửa sổ thời gian
-│   │   ├── window_00/sequences.parquet # Đã sắp xếp theo (src_host_token, flow_order_id)
-│   │   ├── ...
-│   │   └── window_09/sequences.parquet
-│   └── by_label/                       # Chia thành 19 thư mục con theo từng nhãn tấn công
-│       ├── Benign/flows.parquet
-│       ├── Brute_Force/flows.parquet
-│       ├── Bot/flows.parquet
-│       ├── mitm/flows.parquet
-│       └── ...
-├── val/                                # 91,230 dòng (cấu trúc y hệt train/)
-│   ├── flows_tabular.parquet
-│   ├── sequences_temporal/window_00..09/
-│   └── by_label/<Attack_Label>/
-└── test/                               # 135,108 dòng
-    ├── flows_tabular.parquet
-    ├── unseen_attack_holdout.parquet   # [Dùng riêng để test Anomaly Detection bắt Zero-day]
-    ├── sequences_temporal/window_00..09/
-    └── by_label/<Attack_Label>/
+build/nfuq/
+├── metadata_manifest.json
+├── sample/                                 # Mẫu tạo trong lần chạy này
+├── train/
+│   ├── flows_tabular.parquet               # Mỗi dòng ứng với một luồng
+│   ├── by_label/<nhãn>/flows.parquet       # Các luồng cùng nhãn
+│   └── sequences_temporal/
+│       └── window_00/sequences.parquet     # Các nhóm từ window_00 đến window_09
+├── val/                                    # Cùng cấu trúc với train/
+└── test/                                   # Cùng cấu trúc với train/ và có thêm
+    └── unseen_attack_holdout.parquet       # Ba nhóm dành riêng để đánh giá
 ```
 
----
+Các ví dụ Python sau sử dụng dữ liệu đã tạo ở mục 3. Chạy từ thư mục gốc dự án.
 
-## 💻 5. Hướng dẫn Nạp Dữ liệu khi Huấn luyện (Quick-Start Code)
+### Đọc 40 đặc trưng dạng bảng
 
-### A. Nạp dữ liệu dạng Bảng cho Random Forest / XGBoost / Isolation Forest (Tuần 5 & 6)
 ```python
+from pathlib import Path
 import pandas as pd
 from data.public_loaders.preprocess_and_split_nfuq import L3_L4_FEATURE_COLUMNS
 
-train_df = pd.read_parquet(r"D:\Crypto\DoAn\NF-UQ-NIDS-v2\train\flows_tabular.parquet")
-val_df   = pd.read_parquet(r"D:\Crypto\DoAn\NF-UQ-NIDS-v2\val\flows_tabular.parquet")
-test_df  = pd.read_parquet(r"D:\Crypto\DoAn\NF-UQ-NIDS-v2\test\flows_tabular.parquet")
-
-X_train, y_train = train_df[L3_L4_FEATURE_COLUMNS], train_df["label"]
-X_val,   y_val   = val_df[L3_L4_FEATURE_COLUMNS],   val_df["label"]
-X_test,  y_test  = test_df[L3_L4_FEATURE_COLUMNS],  test_df["label"]
+root = Path("build/nfuq")
+for split in ("train", "val", "test"):
+    frame = pd.read_parquet(root / split / "flows_tabular.parquet")
+    X, y = frame[list(L3_L4_FEATURE_COLUMNS)], frame["label"]
+    print(split, X.shape, y.shape)
 ```
 
-### B. Nạp dữ liệu dạng Chuỗi 3D `(Batch, Time_Steps, Features)` cho LSTM / 1D-CNN (Tuần 7)
+### Tạo chuỗi cho LSTM
+
+Mỗi chuỗi gồm 8 luồng của cùng máy nguồn trong một nhóm, với bước trượt 4 luồng. Mảng `X_seq` có dạng `(số chuỗi, 8, 40)`.
+
 ```python
 import pandas as pd
 from data.public_loaders.preprocess_and_split_nfuq import build_lstm_sequences
 
-win_df = pd.read_parquet(r"D:\Crypto\DoAn\NF-UQ-NIDS-v2\train\sequences_temporal\window_00\sequences.parquet")
-X_seq, y_seq = build_lstm_sequences(win_df, seq_len=8, stride=4)
-# X_seq.shape -> (N_sequences, 8, 40)
+window = pd.read_parquet("build/nfuq/train/sequences_temporal/window_00/sequences.parquet")
+X_seq, y_seq = build_lstm_sequences(window, seq_len=8, stride=4)
+print(X_seq.shape, y_seq.shape)
 ```
+
+## 5. Phạm vi dữ liệu
+
+- Khi đọc CSV, chương trình loại `L7_PROTO`, `DNS_QUERY_ID`, `DNS_QUERY_TYPE`, `DNS_TTL_ANSWER` và `FTP_COMMAND_RET_CODE`. [Bộ kiểm tra quyền riêng tư](../schemas/privacy_validator.py) kiểm tra dữ liệu trước khi xuất.
+- `src_host_token` và `dst_host_token` thay địa chỉ IPv4 bằng mã dùng 16 ký tự thập lục phân đầu của HMAC-SHA256. Mã máy phục vụ việc liên kết các luồng và phân tập.
+- `src_port_class` chia cổng nguồn thành ba khoảng 0–1023, 1024–49151 và 49152–65535. `dst_port` giữ số cổng đích. `bytes_ratio` và `pkts_ratio` mô tả sự bất đối xứng giữa hai chiều.
+- `is_tls_port` đánh dấu các cổng 443, 8443, 993, 995 và `is_ssh_port` đánh dấu 22, 2222. Số cổng chỉ gợi ý dịch vụ. Việc xác nhận giao thức cần thêm bằng chứng từ phiên.
