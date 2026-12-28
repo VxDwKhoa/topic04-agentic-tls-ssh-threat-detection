@@ -23,6 +23,7 @@ import hashlib
 import hmac
 import json
 import os
+import secrets
 import sys
 import time
 from pathlib import Path
@@ -35,8 +36,10 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT / "data" / "schemas"))
 from privacy_validator import validate_dataframe_privacy
 
-HMAC_SECRET_KEY = b"topic04-nt219-pseudonymization-secret-key-2026"
-
+# One private pseudonymization key per process unless supplied by the operator.
+HMAC_SECRET_KEY = os.environ.get("TOPIC04_HMAC_KEY", "").encode() or secrets.token_bytes(32)
+if len(HMAC_SECRET_KEY) < 32:
+    raise ValueError("TOPIC04_HMAC_KEY requires at least 32 bytes")
 # Explicit L7 / application-semantic columns in NF-UQ-NIDS-v2 that MUST be dropped (SR-01, CR-06)
 L7_COLUMNS_TO_DROP = [
     "L7_PROTO",
@@ -161,7 +164,7 @@ def stream_and_sample_nfuq(
     t0 = time.time()
 
     print(f"[INFO] Streaming raw dataset from: {raw_csv_path}")
-    for chunk in pd.read_csv(raw_csv_path, chunksize=chunksize, low_memory=False):
+    for chunk in pd.read_csv(raw_csv_path, chunksize=chunksize, low_memory=False, usecols=lambda col: col not in L7_COLUMNS_TO_DROP):
         chunk_idx += 1
         chunk_len = len(chunk)
         # Preserve original sequential/temporal flow order ID and temporal window ID
@@ -292,7 +295,11 @@ def normalize_and_engineer_features(df: pd.DataFrame) -> pd.DataFrame:
         if col in df.columns:
             s = pd.to_numeric(df[col], errors="coerce")
             s = s.replace([np.inf, -np.inf], np.nan).fillna(0)
-            df[col] = s.astype(np.float32 if "second_bytes" in col or "throughput" in col else np.int64)
+            if "second_bytes" in col or "throughput" in col:
+                s = s.where(s.abs() <= np.finfo(np.float32).max, 0)
+                df[col] = s.astype(np.float32)
+            else:
+                df[col] = s.astype(np.int64)
 
     # Derived cryptographic-port & flow-symmetry indicators (L3/L4 context)
     df["is_tls_port"] = df["dst_port"].isin([443, 8443, 993, 995]).astype(np.int8)
@@ -303,7 +310,7 @@ def normalize_and_engineer_features(df: pd.DataFrame) -> pd.DataFrame:
     # Session ID & MITRE ATT&CK mapping (Section 14)
     df["session_id"] = "nfuq_" + df["flow_order_id"].astype(str)
     df["attack_label"] = df["attack_family"].astype(str)
-    df["attack_mapping"] = df["attack_family"].map(MITRE_ATTACK_MAPPING).fillna("T1190 (Network Intrusion)")
+    df["attack_mapping"] = df["attack_family"].map(MITRE_ATTACK_MAPPING).fillna("unmapped")
     df["attack_layers"] = np.where(df["is_tls_port"] == 1, "L3_L4_TLS_PORT", np.where(df["is_ssh_port"] == 1, "L3_L4_SSH_PORT", "L3_L4_FLOW"))
 
     # Reorder columns cleanly
@@ -330,7 +337,7 @@ def split_dataset_multimodel(df: pd.DataFrame) -> Tuple[pd.DataFrame, pd.DataFra
     print("[INFO] Applying Section 14 Split Rules (Temporal + Host Holdout + Unseen-Attack Holdout)...")
 
     # 1. Separate Unseen Attack Holdout
-    unseen_mask = df["attack_family"].isin(UNSEEN_ATTACK_FAMILIES)
+    unseen_mask = df["attack_family"].str.strip().str.casefold().isin({f.casefold() for f in UNSEEN_ATTACK_FAMILIES})
     df_unseen = df[unseen_mask].copy()
     df_known = df[~unseen_mask].copy()
 
@@ -467,6 +474,13 @@ def run_pipeline(
     # Step 2: Privacy Normalizer & L7 Exclusion
     df_clean = normalize_and_engineer_features(df_raw)
 
+    return export_clean(df_clean, out_path, repo_sample_dir)
+
+
+def export_clean(df_clean, out_path, repo_sample_dir):
+    out_path.mkdir(parents=True, exist_ok=True)
+    if not np.isfinite(df_clean[L3_L4_FEATURE_COLUMNS].to_numpy()).all():
+        raise ValueError("Non-finite NF-UQ features")
     # Step 3: Mandatory L7-Exclusion Privacy Validator Audit (Section 13.4 Step 7)
     schema_path = str(REPO_ROOT / "data" / "schemas" / "schema_allowlist.json")
     audit_report = validate_dataframe_privacy(df_clean, schema_path=schema_path, dataset_name="NF-UQ-NIDS-v2_Preprocessed")
@@ -480,8 +494,8 @@ def run_pipeline(
     # Step 5: Compute StandardScaler parameters on TRAIN set only (prevent data leakage)
     scaler_stats = {}
     for col in L3_L4_FEATURE_COLUMNS:
-        mean_val = float(df_train[col].mean())
-        std_val = float(df_train[col].std())
+        mean_val = float(df_train[col].astype("float64").mean())
+        std_val = float(df_train[col].astype("float64").std())
         scaler_stats[col] = {"mean": mean_val, "std": std_val if std_val > 1e-9 else 1.0}
 
     # Step 6: Save train/, val/, test/ directory structure
@@ -507,7 +521,7 @@ def run_pipeline(
     }
 
     with open(out_path / "metadata_manifest.json", "w", encoding="utf-8") as f:
-        json.dump(manifest, f, indent=2, ensure_ascii=False)
+        json.dump(manifest, f, indent=2, ensure_ascii=False, allow_nan=False)
 
     # Step 8: Save a lightweight 1,500-row sample & manifest into the GitHub Repo so tests/demos run out-of-the-box
     sample_dir = Path(repo_sample_dir)
@@ -519,7 +533,7 @@ def run_pipeline(
     ], axis=0, ignore_index=True)
     df_sample.to_parquet(sample_dir / "nfuq_sample_1500.parquet", index=False)
     with open(sample_dir / "nfuq_manifest_and_audit.json", "w", encoding="utf-8") as f:
-        json.dump(manifest, f, indent=2, ensure_ascii=False)
+        json.dump(manifest, f, indent=2, ensure_ascii=False, allow_nan=False)
 
     print(f"[SUCCESS] Full dataset saved to: {out_path}")
     print(f"[SUCCESS] Lightweight repo sample saved to: {sample_dir}")
@@ -527,7 +541,9 @@ def run_pipeline(
 
 
 if __name__ == "__main__":
-    raw_csv = r"D:\Crypto\DoAn\9810e03bba4983da_MOHANAD_A4706\data\NF-UQ-NIDS-v2.csv"
-    out_dir = r"D:\Crypto\DoAn\NF-UQ-NIDS-v2"
-    repo_sample = str(REPO_ROOT / "data" / "public_loaders" / "sample_data")
-    run_pipeline(raw_csv, out_dir, repo_sample, target_rows=650000)
+    import argparse
+    parser = argparse.ArgumentParser(description="Prepare offline NF-UQ splits")
+    parser.add_argument("raw_csv", type=Path)
+    parser.add_argument("--output", type=Path, default=REPO_ROOT / "build" / "nfuq")
+    args = parser.parse_args()
+    run_pipeline(str(args.raw_csv), str(args.output), str(args.output / "sample"))

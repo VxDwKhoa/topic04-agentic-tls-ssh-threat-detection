@@ -230,7 +230,7 @@ class EvidenceGroundedMitreMapper:
                     tactic="Lateral Movement",
                     confidence=min(0.96, max(0.65, cluster.max_s_total)),
                     rationale=(
-                        f"Corroborated established SSH lateral movement across {max(1, ssh_est_dst_count)} destination host(s) "
+                        f"Potential SSH lateral movement across {max(1, ssh_est_dst_count)} destination host(s) "
                         f"with new-edge / multi-channel evidence ({', '.join(obs)})."
                     ),
                     observed_signals=obs,
@@ -241,14 +241,9 @@ class EvidenceGroundedMitreMapper:
             )
 
         # 3. T1557 — Adversary-in-the-Middle (TLS downgrade + cert anomaly / corroboration)
-        aitm_flows = [
-            f for f in cluster.flows if flow_is_cr01(f) or flow_is_cr02(f)
-        ]
-        if aitm_flows and (
-            (cr01 and cr02)
-            or (cr02 and (comp.get("anomaly", 0.0) >= 0.50 or comp.get("sequence", 0.0) >= 0.50 or comp.get("classifier", 0.0) >= 0.50 or cluster.max_s_total >= threshold))
-            or (cr01 and new_edge is not None and float(new_edge) >= 0.70 and cluster.max_s_total >= threshold)
-        ):
+        # Scores derived from certificate features cannot independently prove interception.
+        aitm_flows = [f for f in cluster.flows if flow_is_cr01(f) and flow_is_cr02(f)]
+        if aitm_flows:
             obs = []
             if cr01:
                 obs.append(
@@ -277,7 +272,7 @@ class EvidenceGroundedMitreMapper:
                     tactic="Credential Access",
                     confidence=min(0.97, max(0.68, max(cluster.max_s_total, 0.75 if (cr01 and cr02) else 0.68))),
                     rationale=(
-                        "Observed TLS protocol downgrade and/or untrusted/substituted certificate "
+                        "Possible interception requires review. Concurrent TLS policy and certificate anomalies "
                         f"corroborated by secondary signals ({', '.join(obs)})."
                     ),
                     observed_signals=obs,
@@ -298,7 +293,7 @@ class EvidenceGroundedMitreMapper:
         low_resp_ratio = float(metrics.get("low_response_flow_ratio", 0.0))
         fanout = metrics.get("max_fanout_5m")
         if cluster.max_s_total >= threshold and (
-            ("RULE_L4_SYN_SCAN_OR_FLOOD" in active_set and (unique_ports >= 2 or int(metrics.get("syn_only_flow_count", 0)) >= 1))
+            ("RULE_L4_SYN_SCAN_OR_FLOOD" in active_set and (unique_ports >= 2 or int(metrics.get("syn_only_flow_count") or 0) >= 1))
             or (unique_ports >= 3 and low_resp_ratio >= 0.50)
             or (fanout is not None and float(fanout) >= 15.0)
         ):
@@ -309,7 +304,7 @@ class EvidenceGroundedMitreMapper:
             if unique_ports >= 2:
                 obs.append(f"unique_dst_ports={unique_ports}")
             if low_resp_ratio >= 0.50:
-                obs.append(f"low_response_ratio={low_resp_ratio:.2f}")
+                obs.append(f"fraction_with_at_most_one_reply_packet={low_resp_ratio:.3f}")
             if fanout is not None and float(fanout) >= 15.0:
                 obs.append(f"fanout_5m={float(fanout):.1f}")
             obs.append(f"max_s_total={cluster.max_s_total:.3f}")
@@ -320,8 +315,8 @@ class EvidenceGroundedMitreMapper:
                     tactic="Discovery",
                     confidence=min(0.95, max(0.62, cluster.max_s_total)),
                     rationale=(
-                        f"Host probed {unique_ports} destination port(s) with SYN-only/unanswered "
-                        f"discovery behavior ({', '.join(obs)})."
+                        f"Traffic to {unique_ports} distinct destination ports is consistent with "
+                        f"service discovery ({', '.join(obs)}). Authorization and intent are unknown."
                     ),
                     observed_signals=obs,
                     event_ids=[f.event_id for f in supp],
@@ -367,15 +362,17 @@ class EvidenceGroundedMitreMapper:
                 )
             )
 
-        # 6. T1573 — Encrypted Channel & T1071.001 — Web Protocols (established bidirectional TLS C2 behavioral corroboration only)
-        tls_flows = [f for f in cluster.flows if self._flow_is_established_tls(f)]
+        # 6. T1573 hypothesis only. No web evidence for T1071.001 (established bidirectional TLS C2 behavioral corroboration only)
+        tls_flows = [f for f in cluster.flows if self._flow_is_established_tls(f) and f.tls_version]
         tls_alerted = [f for f in tls_flows if f.s_total >= threshold or f.prediction == 1]
+        periodic = [f for f in tls_alerted if "RULE_L4_LOW_JITTER_PERIODIC_TIMING" in f.active_reason_codes]
         if (
             len(tls_flows) >= 2
             and len(tls_alerted) >= 2
             and cluster.max_s_total >= threshold
             and (
-                (comp.get("sequence", 0.0) >= 0.65 and len(tls_flows) >= 3)
+                (len(periodic) >= 3 and comp.get("classifier", 0.0) >= 0.70)
+                or (comp.get("sequence", 0.0) >= 0.65 and len(tls_flows) >= 3)
                 or (
                     comp.get("classifier", 0.0) >= 0.70
                     and comp.get("anomaly", 0.0) >= 0.40
@@ -389,6 +386,7 @@ class EvidenceGroundedMitreMapper:
         ):
             obs = [
                 f"tls_session_count={len(tls_alerted)}",
+                f"low_jitter_alerts={len(periodic)}",
                 f"sequence_max={comp.get('sequence', 0.0):.3f}",
                 f"classifier_max={comp.get('classifier', 0.0):.3f}",
                 f"max_s_total={cluster.max_s_total:.3f}",
@@ -405,8 +403,8 @@ class EvidenceGroundedMitreMapper:
                     tactic="Command and Control",
                     confidence=min(0.95, max(0.65, cluster.max_s_total)),
                     rationale=(
-                        "Multi-flow TLS sequence/behavioral evidence indicates malicious encrypted C2 "
-                        f"communication rather than benign TLS usage ({', '.join(obs)})."
+                        "Observed negotiation and repeated anomalies support an encrypted-channel "
+                        f"hypothesis. C2 intent remains unconfirmed ({', '.join(obs)})."
                     ),
                     observed_signals=obs,
                     event_ids=[f.event_id for f in tls_alerted],
@@ -414,26 +412,6 @@ class EvidenceGroundedMitreMapper:
                     supporting_event_ids=[f.event_id for f in tls_alerted],
                 )
             )
-
-            web_tls_flows = [f for f in tls_alerted if f.dst_port in {443, 8443}]
-            if len(web_tls_flows) >= 3 and cluster.max_s_total >= 0.70 and comp.get("sequence", 0.0) >= 0.65:
-                web_obs = obs + [f"web_tls_ports={sorted({f.dst_port for f in web_tls_flows})}"]
-                mappings.append(
-                    AttackMapping(
-                        technique_id="T1071.001",
-                        technique_name="Application Layer Protocol: Web Protocols",
-                        tactic="Command and Control",
-                        confidence=min(0.92, max(0.62, cluster.max_s_total - 0.03)),
-                        rationale=(
-                            "Repeated anomalous HTTPS/TLS sessions on standard web ports (443/8443) "
-                            f"corroborated by temporal LSTM sequence and RF classifier ({', '.join(web_obs)})."
-                        ),
-                        observed_signals=web_obs,
-                        event_ids=[f.event_id for f in web_tls_flows],
-                        session_ids=[f.session_id for f in web_tls_flows],
-                        supporting_event_ids=[f.event_id for f in web_tls_flows],
-                    )
-                )
 
         # 7. T1041 — Exfiltration Over C2 Channel
         exfil_flows = [

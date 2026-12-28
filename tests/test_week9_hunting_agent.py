@@ -38,7 +38,9 @@ from src.hunting import (
 from src.utils.config import PathResolver
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-CHECKPOINT_ROOT = Path(r"D:\Crypto\DoAn\Notebook\Checkpoint")
+CHECKPOINT_ROOT = REPO_ROOT / "build/experiments/nfuq/full"
+if not (CHECKPOINT_ROOT / "week8/week8_calibrated_fusion.joblib").is_file():
+    CHECKPOINT_ROOT = REPO_ROOT.parent / "Notebook/Checkpoint"
 REPORT_PATH = REPO_ROOT / "report" / "week9_incident_evidence_graphs.json"
 
 
@@ -616,8 +618,8 @@ def test_synthetic_zeek_l5_l6_rules_and_policy_tiers() -> None:
 
 
 @pytest.mark.skipif(
-    not CHECKPOINT_ROOT.is_dir(),
-    reason=f"External Weeks 5-8 checkpoints not available at {CHECKPOINT_ROOT}",
+    not (CHECKPOINT_ROOT / "week8/week8_calibrated_fusion.joblib").is_file(),
+    reason="Run python experiments/run.py nfuq to generate checkpoints",
 )
 def test_end_to_end_nfuq_sample_with_trained_checkpoints_and_report() -> None:
     paths = PathResolver.resolve(prefer_sample=True)
@@ -751,7 +753,7 @@ def test_syn_only_443_and_22_probes_never_map_tls_ssh_and_positive_techniques_ma
     hyp_ssh = next(h for h in res_syn22.hypotheses if h.hypothesis_id == "hyp_ssh_abuse_or_lateral")
     assert hyp_ssh.outcome == "refuted"
 
-    # 7c. Positive established bidirectional TLS C2 -> T1573 + T1071.001
+    # 7c. Port and scores alone prove neither TLS nor web protocol.
     est_tls_flows = [
         FlowEvidence.from_row_and_fusion(
             _make_prescored_row(
@@ -774,8 +776,11 @@ def test_syn_only_443_and_22_probes_never_map_tls_ssh_and_positive_techniques_ma
         for i in range(3)
     ]
     m_tls, r_tls = mapper.map_cluster(correlator.correlate(est_tls_flows)[0])
-    assert r_tls is None
-    assert {"T1573", "T1071.001"} <= {m.technique_id for m in m_tls}
+    assert not {"T1573", "T1071.001"} & {m.technique_id for m in m_tls}
+    from dataclasses import replace
+    observed = [replace(flow, tls_version="TLSv13") for flow in est_tls_flows]
+    mapped, _ = mapper.map_cluster(correlator.correlate(observed)[0])
+    assert {m.technique_id for m in mapped} == {"T1573"}
 
     # 7d. Positive established SSH lateral movement -> T1021.004
     est_ssh_flows = [

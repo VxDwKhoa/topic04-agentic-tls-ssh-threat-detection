@@ -235,6 +235,7 @@ ExecutionOutcome = Literal[
 ]
 
 RetestOutcome = Literal[
+    "NO_LATER_WINDOW", "ALERTS_PERSIST", "NO_ALERT_IN_NEXT_WINDOW",
     "CONTAINMENT_VERIFIED",
     "POLICY_CONFORMANT",
     "FALSE_POSITIVE_DETECTED",

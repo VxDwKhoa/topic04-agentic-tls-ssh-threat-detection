@@ -1,6 +1,6 @@
 r"""
 Week 8 Calibrated Multi-Model Fusion Runner.
-Loads the trained Kaggle checkpoints from `D:\Crypto\DoAn\Notebook\Checkpoint\`,
+Loads the Week 5–7 notebook checkpoints,
 calibrates fusion weights (w_r, w_c, w_a, w_s) strictly on the Validation split,
 evaluates on Test & paired Unseen Attack Holdout, and saves `week8_calibrated_fusion`
 checkpoint + decomposable evidence sample.
@@ -21,11 +21,14 @@ from src.utils.config import PathResolver, set_global_seed
 
 
 def run_week8_fusion(
-    checkpoint_root: str = r"D:\Crypto\DoAn\Notebook\Checkpoint",
-    output_dir: str = r"D:\Crypto\DoAn\Notebook\Checkpoint\week8",
+    checkpoint_root: str | Path | None = None,
+    output_dir: str | Path | None = None,
 ) -> None:
     versions = set_global_seed(42)
-    paths = PathResolver.resolve(checkpoint_dir=output_dir)
+    paths = PathResolver.resolve(checkpoint_dir=checkpoint_root)
+    checkpoint_root = paths.checkpoint_dir
+    if output_dir is None:
+        output_dir = checkpoint_root / "week8"
     print(f"[INFO] Dataset mode: {paths.mode} | Path: {paths.dataset_dir}")
 
     # 1. Load Splits with strict No-L7 Privacy Validation
@@ -48,7 +51,7 @@ def run_week8_fusion(
     print("\n=== CALIBRATED FUSION WEIGHTS & THRESHOLD (VALIDATION) ===")
     print(json.dumps(fusion_model.calibration_summary_, indent=2))
 
-    # 4. Evaluate on Full Test (`135,108` flows)
+    # 4. Evaluate on the complete test split
     test_scores, test_ctx = bundle.compute_component_scores(df_test)
     y_test = df_test["label"].to_numpy(dtype=np.int64)
 
@@ -58,7 +61,7 @@ def run_week8_fusion(
     print("\n=== FULL TEST COMPARISON: SINGLE MODELS vs CALIBRATED FUSION ===")
     print(comp_test.to_string(index=False))
 
-    # 5. Evaluate on Paired Unseen Attack Holdout (`Shellcode`, `Worms` + Benign Test)
+    # 5. Evaluate on Paired Unseen Attack Holdout (`Shellcode`, `Worms`, `Ransomware` + Benign Test)
     df_unseen_pair = pd.concat([df_test_benign, df_unseen], axis=0, ignore_index=True)
     unseen_scores, _ = bundle.compute_component_scores(df_unseen_pair)
     y_unseen_pair = df_unseen_pair["label"].to_numpy(dtype=np.int64)
@@ -75,7 +78,8 @@ def run_week8_fusion(
     sample_anom_r = [test_ctx["anomaly_reasons"][i] for i in flagged_idx]
     decomposed = fusion_model.decompose_evidence(sample_sub_scores, sample_rule_r, sample_anom_r)
     print("\n=== SAMPLE DECOMPOSABLE EVIDENCE FOR WEEK 9 AI AGENT ===")
-    print(json.dumps(decomposed[0], indent=2))
+    if decomposed:
+        print(json.dumps(decomposed[0], indent=2))
 
     # 7. Save Checkpoint (`week8_calibrated_fusion.joblib` + `_metadata.json`)
     mgr = CheckpointManager(output_dir)

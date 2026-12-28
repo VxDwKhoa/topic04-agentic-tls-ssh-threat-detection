@@ -1,0 +1,21 @@
+{
+  "release": {
+    "notebooks": ["final_zeek_fusion_evaluation.ipynb"]
+  },
+  "week8b": {
+    "notebooks": [
+      "week8b_zeek_random_forest.ipynb",
+      "week8b_zeek_isolation_forest.ipynb",
+      "week8b_zeek_lstm.ipynb"
+    ],
+    "fusion_module": "src.models.run_week8b_zeek_fusion_ablation"
+  },
+  "nfuq": {
+    "notebooks": [
+      "week5_rules_random_forest.ipynb",
+      "week6_isolation_forest_anomaly.ipynb",
+      "week7_pytorch_lstm_temporal.ipynb"
+    ],
+    "fusion_module": "src.models.run_week8_fusion"
+  }
+}

@@ -1,0 +1,33 @@
+Python 3.10.12, Linux CPU, requirements-lock.txt
+OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1
+python -m pytest -q -rs --tb=short --ignore=tests/test_week8b_notebooks.py
+........................................................................ [ 36%]
+........................................................................ [ 72%]
+...........s...............ss..............s......s....                  [100%]
+=============================== warnings summary ===============================
+tests/e2e/test_tier2_boundaries.py::test_sequence_dataset_all_short_hosts_returns_zero_sequences
+  tests/e2e/test_tier2_boundaries.py:320: UserWarning: TemporalSequenceDataset produced 0 sequences for seq_len=8, stride=4 (num_hosts=6, skipped=6).
+    ds = datasets_mod.TemporalSequenceDataset(df, transformer=transformer, seq_len=8, stride=4)
+
+tests/test_audit_regressions.py::test_lstm_evaluator_empty_and_none_label_guards
+  tests/test_audit_regressions.py:309: UserWarning: TemporalSequenceDataset produced 0 sequences for seq_len=8, stride=4 (num_hosts=1, skipped=1).
+    empty_seq_ds = TemporalSequenceDataset(splits["train"].iloc[:1], tf, seq_len=8, stride=4)
+
+tests/test_audit_regressions.py::test_lstm_evaluator_empty_and_none_label_guards
+  tests/test_audit_regressions.py:316: UserWarning: TemporalSequenceDataset produced 0 sequences for seq_len=8, stride=4 (num_hosts=1, skipped=1).
+    empty_unlabeled_ds = TemporalSequenceDataset(splits["train"].iloc[:1], tf, seq_len=8, stride=4, label_col=None)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_week10_response.py:795: External Weeks 5-8 checkpoints not available
+SKIPPED [1] tests/test_week11_robustness_compliance.py:475: External Week 8B checkpoints absent
+SKIPPED [1] tests/test_week11_robustness_compliance.py:537: External Weeks 5-8A NF-UQ checkpoints absent
+SKIPPED [1] tests/test_week8b_fusion_ablation.py:100: External Kaggle week8b checkpoints absent
+SKIPPED [1] tests/test_week9_hunting_agent.py:618: External Weeks 5-8 checkpoints not available
+194 passed, 5 skipped, 3 warnings in 143.99s (0:02:23)
+python -m pytest -q --tb=short tests/test_week8b_notebooks.py
+............                                                             [100%]
+12 passed in 94.95s (0:01:34)
+python -m src.features.generate_lab
+{"reproduced": 2847, "seed": 42, "replayed": 97, "scenarios": ["aitm_fixture", "benign", "cert_identity_anomaly", "encrypted_beacon", "scan/dos_context", "ssh_bruteforce_behavior", "ssh_crypto_policy_violation", "ssh_new_path", "tls_policy_violation"]}
+Zeek 9.0.1: zeek -a ./sensors/local.zeek (exit 0)

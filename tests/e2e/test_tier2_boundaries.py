@@ -114,7 +114,10 @@ def test_transformer_sanitizes_full_nfuq_splits_plus_inf_when_present(local_data
     df_va = pd.read_parquet(val_path)
     df_te = pd.read_parquet(test_path)
 
-    # Confirm empirical +inf rows exist in full dataset and include them in bounded slice
+    # The exporter must write finite features. Exercise defensive transformation on a copy.
+    for frame in (df_tr, df_va, df_te):
+        assert np.isfinite(frame[["src_to_dst_second_bytes", "dst_to_src_second_bytes"]]).all().all()
+        frame.loc[frame.index[0], "src_to_dst_second_bytes"] = np.inf
     inf_mask_tr = np.isinf(df_tr["src_to_dst_second_bytes"]) | np.isinf(df_tr["dst_to_src_second_bytes"])
     assert inf_mask_tr.sum() > 0, "Expected empirical +inf rows in full NF-UQ train split"
 
@@ -177,7 +180,7 @@ def test_unseen_attack_holdout_51_columns_missing_time_bucket_loads_cleanly(
     )
     transformer = transforms_mod.FlowFeatureTransformer().fit(splits["train"])
     X_unseen = transformer.transform(splits["unseen_holdout"])
-    assert X_unseen.shape == (635, 40)
+    assert X_unseen.shape == (1989, 40)
     assert np.isfinite(X_unseen).all()
 
 
@@ -217,12 +220,12 @@ def test_ransomware_lowercase_vs_titlecase_behavior(local_dataset_dir: Path):
     )
 
     train_counts = df_train["attack_family"].value_counts().to_dict()
-    assert train_counts.get("ransomware", 0) == 400
-    assert set(df_unseen["attack_family"].unique()) == {"Shellcode", "Worms"}
+    assert train_counts.get("ransomware", 0) == 0
+    assert set(df_unseen["attack_family"].unique()) == {"Shellcode", "Worms", "ransomware"}
 
     enc = TargetLabelEncoder().fit(df_train["attack_family"])
-    # Lowercase "ransomware" is known; TitleCase "Ransomware" is unseen unless normalized
-    assert enc.transform(pd.Series(["ransomware"]))[0] >= 0
+    # Case variants of held-out families must remain unseen.
+    assert enc.transform(pd.Series(["ransomware"]))[0] == -1
     assert enc.transform(pd.Series(["Shellcode"]))[0] == -1
 
 

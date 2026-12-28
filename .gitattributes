@@ -1,0 +1,2 @@
+data/manifests/*.csv text eol=lf
+data/lab_metadata/*.json text eol=lf

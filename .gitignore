@@ -21,3 +21,15 @@ dist/
 *.pt
 *.pth
 Checkpoint/
+
+# Local Zeek inputs and inference exports
+/input/*
+!/input/pcap/
+!/input/zeek/
+/input/*/*
+!/input/*/.gitkeep
+/models/*
+!/models/.gitkeep
+/output/*
+!/output/.gitkeep
+*.log

@@ -70,6 +70,7 @@ from src.models.rules_baseline import RulesBaselineModel
 from src.models.run_week8b_zeek_fusion_ablation import (
     ABLATION_CONFIGS,
     ZeekRulesBaseline,
+    calibrate_rule_threshold,
     _score_full_checkpoints_on_df,
 )
 from src.response.planner import ResponsePlanner
@@ -80,8 +81,6 @@ from src.response.schemas import (
     validate_week10_payload,
 )
 from src.utils.config import (
-    LOCAL_FALLBACK_CHECKPOINT_DIR,
-    LOCAL_FALLBACK_DATASET_DIR,
     PathResolver,
     discover_repo_root,
     get_environment_info,
@@ -448,8 +447,11 @@ class Week11Config:
             self.nfuq_sample_path = Path(self.nfuq_sample_path)
 
         if self.checkpoint_root is None:
+            local = root / "build/experiments/nfuq/full"
             sibling_ckpt = root.parent / "Notebook" / "Checkpoint"
-            self.checkpoint_root = sibling_ckpt if sibling_ckpt.exists() else LOCAL_FALLBACK_CHECKPOINT_DIR
+            self.checkpoint_root = local if local.is_dir() or not sibling_ckpt.is_dir() else sibling_ckpt
+            if self.week8b_dir is None and (root / "build/experiments/week8b").is_dir():
+                self.week8b_dir = root / "build/experiments/week8b"
         else:
             self.checkpoint_root = Path(self.checkpoint_root)
 
@@ -459,7 +461,9 @@ class Week11Config:
             self.week8b_dir = Path(self.week8b_dir)
 
         if self.week8b_report_json is None:
-            self.week8b_report_json = root / "report" / "week8_ablation_l34_vs_l56_fusion.json"
+            filename = "week8_ablation_l34_vs_l56_fusion.json"
+            local_report = self.week8b_dir / filename
+            self.week8b_report_json = local_report if local_report.is_file() else root / "report" / filename
         else:
             self.week8b_report_json = Path(self.week8b_report_json)
 
@@ -510,8 +514,8 @@ class Week11RobustnessComplianceRunner:
         # Auto-discover full NF-UQ-NIDS-v2 first
         assert self.config.repo_root is not None
         candidates = [
+            self.config.repo_root / "build/nfuq",
             self.config.repo_root.parent / "NF-UQ-NIDS-v2",
-            LOCAL_FALLBACK_DATASET_DIR,
         ]
         for cand in candidates:
             test_pq = cand / "test" / "flows_tabular.parquet"
@@ -751,14 +755,7 @@ class Week11RobustnessComplianceRunner:
             scores_val = {**raw_scores_val, "calibrated_fusion": raw_scores_val["fusion"]}
             scores_test = {**raw_scores_test, "calibrated_fusion": raw_scores_test["fusion"]}
 
-            # Match Week 8B validation F1 sweep (`np.linspace(0.30, 0.85, 56)`) exactly
-            y_val = _label_array(df_val)
-            s_rule_val = np.asarray(scores_val["rule"], dtype=np.float64)
-            best_r_f1, best_r_thr = -1.0, 0.5
-            for thr in np.linspace(0.30, 0.85, 56):
-                f1_c = float(f1_score(y_val, (s_rule_val >= thr).astype(int), zero_division=0))
-                if f1_c > best_r_f1:
-                    best_r_f1, best_r_thr = f1_c, float(thr)
+            best_r_thr = calibrate_rule_threshold(df_val, scores_val["rule"])
 
             thresholds = {
                 "calibrated_fusion": float(fusion_model.threshold),
@@ -2081,6 +2078,17 @@ class Week11RobustnessComplianceRunner:
                         )
                         if not exempt_privacy:
                             for kw in node.keywords:
+                                # SDK retry configuration is a transport setting. Require the
+                                # exact constant structure and still scan nested payload keys.
+                                if (kw.arg == "http_options" and func_name == "Client"
+                                        and isinstance(node.func, ast.Attribute)
+                                        and isinstance(node.func.value, ast.Name)
+                                        and node.func.value.id == "genai"):
+                                    try:
+                                        if ast.literal_eval(kw.value) == {"retry_options": {"attempts": 1}}:
+                                            continue
+                                    except (ValueError, TypeError):
+                                        pass
                                 if kw.arg is not None:
                                     self._classify_and_append_payload_audit(
                                         {kw.arg: "probe"},

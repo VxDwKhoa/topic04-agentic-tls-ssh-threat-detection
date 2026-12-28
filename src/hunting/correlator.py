@@ -37,9 +37,11 @@ class IncidentCorrelator:
         score_alert_threshold: Optional[float] = None,
         max_flows_per_incident: int = 50,
         include_low_signal_clusters: bool = False,
+        sensor_checksum: Optional[str] = None,
     ) -> None:
         if max_flows_per_incident < 1:
             raise ValueError(f"max_flows_per_incident must be >= 1, got {max_flows_per_incident}")
+        self.sensor_checksum = sensor_checksum
         self.score_alert_threshold = score_alert_threshold
         self.max_flows_per_incident = int(max_flows_per_incident)
         self.include_low_signal_clusters = bool(include_low_signal_clusters)
@@ -117,11 +119,13 @@ class IncidentCorrelator:
             else:
                 ranked = list(group_flows)
 
-            ordered_flows = sorted(ranked, key=lambda f: (f.flow_order_id, f.session_id, f.event_id))
+            # Cap only graph/event references. All statistics describe the original group.
+            evidence = sorted(ranked, key=lambda f: (f.flow_order_id, f.session_id, f.event_id))
+            ordered_flows = group_flows
 
             target_hosts = sorted({f.dst_host_token for f in ordered_flows})
-            session_ids = [f.session_id for f in ordered_flows]
-            event_ids = [f.event_id for f in ordered_flows]
+            session_ids = [f.session_id for f in evidence]
+            event_ids = [f.event_id for f in evidence]
             incident_id = self.compute_incident_id(src_host, window_id, session_ids)
 
             correlation_keys = [f"src_host_window:{src_host}:{window_id}"]
@@ -205,9 +209,11 @@ class IncidentCorrelator:
             new_edge_vals = [f.new_edge_score for f in ordered_flows if f.new_edge_score is not None]
             fp_prev_vals = [f.baseline_fp_prevalence for f in ordered_flows if f.baseline_fp_prevalence is not None]
 
-            syn_only_count = sum(
-                1 for f in ordered_flows if (f.tcp_flags & 0x02) == 0x02 and f.out_pkts == 0
-            )
+            if self.sensor_checksum is not None:
+                observed = [f.syn_only_observed for f in group_flows]
+                syn_only_count = None if None in observed else sum(observed)
+            else:
+                syn_only_count = sum(f.tcp_flags == 2 and f.out_pkts == 0 for f in group_flows)
             low_resp_count = sum(1 for f in ordered_flows if f.out_pkts <= 1)
 
             metrics_summary = {
@@ -232,10 +238,16 @@ class IncidentCorrelator:
                 "max_fanout_5m": float(max(fanout_vals)) if fanout_vals else None,
                 "max_new_edge_score": float(max(new_edge_vals)) if new_edge_vals else None,
                 "min_baseline_fp_prevalence": float(min(fp_prev_vals)) if fp_prev_vals else None,
-                "syn_only_flow_count": int(syn_only_count),
+                "syn_only_flow_count": syn_only_count,
+                "no_response_count": sum(f.out_pkts == 0 for f in group_flows),
+                "fusion_alert_count": sum(f.s_total >= f.threshold for f in group_flows),
+                "evidence_sample_count": len(evidence),
                 "low_response_flow_ratio": float(low_resp_count / len(ordered_flows)),
                 "has_host_sequence_context": any(f.component_scores.get("sequence", 0.0) > 0.0 for f in ordered_flows),
             }
+
+            if self.sensor_checksum is not None:
+                metrics_summary["sensor_checksum"] = self.sensor_checksum
 
             clusters.append(
                 IncidentCluster(
@@ -245,7 +257,7 @@ class IncidentCorrelator:
                     target_host_tokens=target_hosts,
                     session_ids=session_ids,
                     event_ids=event_ids,
-                    flows=ordered_flows,
+                    flows=evidence,
                     correlation_keys=correlation_keys,
                     max_s_total=max_s_total,
                     mean_s_total=mean_s_total,

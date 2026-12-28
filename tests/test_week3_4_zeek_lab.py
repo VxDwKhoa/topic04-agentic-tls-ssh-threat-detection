@@ -67,13 +67,13 @@ def test_raw_artifacts_sha256_match_source_and_schema() -> None:
             "scenario_manifest.csv": SOURCE_DATASET_DIR / "manifest.csv",
         }
         for name, src_path in source_map.items():
-            assert compute_sha256(expected_files[name]) == compute_sha256(src_path)
+            assert expected_files[name].read_bytes().replace(b"\r\n", b"\n") == src_path.read_bytes().replace(b"\r\n", b"\n")
 
-    # Verify sensors/local.zeek is NOT fabricated and README accurately documents pending status
-    assert not (REPO_ROOT / "sensors" / "local.zeek").exists()
+    # Reference sensor profile is now present.
+    assert "Log::disable_stream" in (REPO_ROOT / "sensors" / "local.zeek").read_text()
     readme_text = README_PATH.read_text(encoding="utf-8").lower()
     assert "sensors/local.zeek" in readme_text
-    assert "pending teammate handoff" in readme_text
+    assert "reference profile" in readme_text
 
 
 def test_raw_json_and_manifest_join_integrity_and_unmatched_exclusion(tmp_path: Path) -> None:
@@ -372,13 +372,13 @@ def test_integration_with_scope_policy_guard_rules_and_threat_hunting_agent() ->
     # Ensure integer window_ids were preserved (not collapsed to 0)
     assert all(r.evidence_graph.window_id > 0 for r in results)
 
-    # Verify AiTM clusters map to T1557 and require human approval (R3) with no GT leakage
+    # An untrusted certificate without independent downgrade evidence requires review.
     aitm_win_ids = set(int(w) for w in aitm_sample["window_id"].unique())
     aitm_results = [r for r in results if r.evidence_graph.window_id in aitm_win_ids]
     assert len(aitm_results) >= 1
     for res in aitm_results:
-        assert any(m.technique_id == "T1557" for m in res.attack_mappings)
-        assert res.policy_recommendation.recommended_tier == "R3"
+        assert all(m.technique_id != "T1557" for m in res.attack_mappings)
+        assert res.policy_recommendation.recommended_tier == "R4"
         assert res.policy_recommendation.human_approval_required is True
         assert res.policy_recommendation.execution_status == "PROPOSED_ONLY_NOT_EXECUTED"
         eg_json = res.evidence_graph.to_json()

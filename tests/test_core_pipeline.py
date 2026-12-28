@@ -44,7 +44,7 @@ from src.utils import (
 )
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-LOCAL_FULL_DIR = Path(r"D:\Crypto\DoAn\NF-UQ-NIDS-v2")
+LOCAL_FULL_DIR = REPO_ROOT / "build" / "nfuq"
 SAMPLE_PARQUET = REPO_ROOT / "data" / "public_loaders" / "sample_data" / "nfuq_sample_1500.parquet"
 
 
@@ -257,9 +257,9 @@ def test_nfuq_data_loader_full_dataset_compat() -> None:
     assert len(splits["train"]) == 2000
     assert len(splits["val"]) == 2000
     assert len(splits["test"]) == 2000
-    assert len(splits["unseen_holdout"]) == 635
+    assert len(splits["unseen_holdout"]) == 1989
     assert set(splits["unseen_holdout"]["label"].unique()) == {1}
-    assert set(splits["unseen_holdout"]["attack_family"].unique()) == {"Shellcode", "Worms"}
+    assert set(splits["unseen_holdout"]["attack_family"].unique()) == {"Shellcode", "Worms", "ransomware"}
 
     seq_df = loader.load_temporal_sequences(split="train", windows=[0], max_rows=500)
     assert len(seq_df) == 500

@@ -25,9 +25,6 @@ KAGGLE_DATASET_DIR = Path("/kaggle/input/datasets/vxdwkhoa/Dataset_NF/NF-UQ-NIDS
 KAGGLE_WORKING_DIR = Path("/kaggle/working")
 KAGGLE_CHECKPOINT_DIR = KAGGLE_WORKING_DIR / "Checkpoint"
 
-LOCAL_FALLBACK_DATASET_DIR = Path(r"D:\Crypto\DoAn\NF-UQ-NIDS-v2")
-LOCAL_FALLBACK_CHECKPOINT_DIR = Path(r"D:\Crypto\DoAn\Notebook\Checkpoint")
-
 SAMPLE_REL_PATH = Path("data") / "public_loaders" / "sample_data" / "nfuq_sample_1500.parquet"
 SAMPLE_MANIFEST_REL_PATH = Path("data") / "public_loaders" / "sample_data" / "nfuq_manifest_and_audit.json"
 SCHEMA_REL_PATH = Path("data") / "schemas" / "schema_allowlist.json"
@@ -131,6 +128,7 @@ class PathResolver:
         cls,
         checkpoint_dir: Optional[Union[str, Path]],
         repo_root: Optional[Path],
+        is_sample_mode: bool,
     ) -> Path:
         if checkpoint_dir is not None and str(checkpoint_dir).strip():
             return Path(checkpoint_dir)
@@ -142,11 +140,9 @@ class PathResolver:
         if KAGGLE_WORKING_DIR.exists():
             return KAGGLE_CHECKPOINT_DIR
 
-        if repo_root is not None and (repo_root.parent / "Notebook").exists():
-            return repo_root.parent / "Notebook" / "Checkpoint"
-
-        if LOCAL_FALLBACK_CHECKPOINT_DIR.parent.exists():
-            return LOCAL_FALLBACK_CHECKPOINT_DIR
+        if repo_root is not None:
+            mode = "sample" if is_sample_mode else "full"
+            return repo_root / "build" / "experiments" / "nfuq" / mode
 
         return Path.cwd() / "Checkpoint"
 
@@ -163,7 +159,6 @@ class PathResolver:
             if repo_root is not None and (repo_root / SCHEMA_REL_PATH).is_file()
             else None
         )
-        resolved_checkpoint_dir = cls._resolve_checkpoint_dir(checkpoint_dir, repo_root)
 
         mode: Optional[str] = None
         is_sample_mode = False
@@ -215,9 +210,8 @@ class PathResolver:
                 # 3b. Local full dataset
                 local_candidates = []
                 if repo_root is not None:
+                    local_candidates.append(repo_root / "build" / "nfuq")
                     local_candidates.append(repo_root.parent / "NF-UQ-NIDS-v2")
-                if LOCAL_FALLBACK_DATASET_DIR not in local_candidates:
-                    local_candidates.append(LOCAL_FALLBACK_DATASET_DIR)
 
                 for local_cand in local_candidates:
                     inspected = cls._inspect_dataset_candidate(local_cand)
@@ -254,7 +248,7 @@ class PathResolver:
             mode=mode or "custom",
             is_sample_mode=is_sample_mode,
             dataset_dir=resolved_dataset_dir,
-            checkpoint_dir=resolved_checkpoint_dir,
+            checkpoint_dir=cls._resolve_checkpoint_dir(checkpoint_dir, repo_root, is_sample_mode),
             repo_root=repo_root,
             sample_path=sample_path,
             manifest_path=manifest_path,
@@ -303,7 +297,7 @@ def get_environment_info() -> Dict[str, str]:
 
     return {
         "python": sys.version.split()[0],
-        "platform": platform.platform(),
+        "platform": f"{platform.system()}-{platform.machine()}",
         "numpy": str(np.__version__),
         "pandas": str(pd.__version__),
         "pyarrow": str(pyarrow.__version__),

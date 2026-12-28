@@ -77,7 +77,7 @@ def test_gemini_adapter_calls_interactions_api_with_store_false_and_redacts_secr
             captured_calls.append(kwargs)
             return SimpleNamespace(
                 output_text=(
-                    f"- Su co muc do cao tren host_aaaaaaaaaaaaaaaa. "
+                    f"- Sự cố mức độ cao trên host_aaaaaaaaaaaaaaaa.\n- R3 cần phê duyệt.\n- Kiểm tra lại. "
                     f"Khong de lo key {fake_key}."
                 )
             )
@@ -101,6 +101,7 @@ def test_gemini_adapter_calls_interactions_api_with_store_false_and_redacts_secr
     call = captured_calls[0]
     assert call["model"] == "gemini-4-hydrogen"
     assert call["store"] is False
+    assert call["timeout"] == 30
     assert "system_instruction" in call
     assert "Label" not in call["input"]
     assert res["provider"] == "gemini"
@@ -177,6 +178,7 @@ def test_demo_cli_gemini_mode_runs_cleanly_offline_fallback(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    monkeypatch.setattr("src.agent.llm_interface.load_dotenv_file", lambda *args, **kwargs: {})
     buf = io.StringIO()
     runner = EndToEndDemoRunner(
         output_stream=buf,
@@ -191,5 +193,49 @@ def test_demo_cli_gemini_mode_runs_cleanly_offline_fallback(
     )
     output = buf.getvalue()
     assert summary["os_commands_generated_or_executed"] == 0
-    assert "[AI ANALYST BRIEFING |" in output
+    assert output.index("[Gemini]") < output.index("[AI ANALYST BRIEFING |")
     assert "[FALLBACK_OFFLINE]" in output
+
+
+def test_gemini_collects_only_current_visible_output():
+    response = SimpleNamespace(output_text="tail", steps=[
+        {"type": "model_output", "content": [{"type": "text", "text": "old"}]},
+        {"type": "user_input"},
+        {"type": "model_output", "content": [{"type": "text", "text": "Bằng "}]},
+        {"type": "thought", "signature": "ignored"},
+        {"type": "model_output", "content": [{"type": "text", "text": "chứng"}]},
+    ])
+    assert GeminiNarrativeAdapter._response_text(response) == "Bằng chứng"
+
+
+@pytest.mark.parametrize("status", ["completed", "incomplete"])
+def test_gemini_rejects_fragments(monkeypatch, status):
+    monkeypatch.setenv("GEMINI_API_KEY", "offline-test")
+    response = SimpleNamespace(status=status, output_text="`). Low response flow ratio ~29.17%.")
+    fake = SimpleNamespace(interactions=SimpleNamespace(create=lambda **kwargs: response))
+    result = GeminiNarrativeAdapter(client_factory=lambda _: fake).generate(_sample_sanitized_context())
+    assert result["fallback_used"]
+    assert "Low response flow ratio" not in result["narrative"]
+
+
+def test_flash_incomplete_uses_localized_summary(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "offline-test")
+    calls = []
+
+    def create(**options):
+        calls.append(options)
+        return SimpleNamespace(status="incomplete", usage={"total_output_tokens": 0},
+                               output_text="discard partial result")
+
+    ctx = _sample_sanitized_context()
+    ctx["triage_summary"]["session_ids"] = ["local-only-session"]
+    client = SimpleNamespace(interactions=SimpleNamespace(create=create))
+    adapter = GeminiNarrativeAdapter(model_name="gemini-3.6-flash", client_factory=lambda _: client)
+    result = adapter.generate(ctx)
+    assert len(calls) == 1
+    assert calls[0]["generation_config"]["thinking_level"] == "minimal"
+    assert "local-only-session" not in calls[0]["input"]
+    assert "total_output_tokens=0" in result["fallback_reason"]
+    assert result["fallback_used"] and result["language"] == "vi"
+    assert "cần phê duyệt thủ công" in result["narrative"]
+    assert "discard partial result" not in result["narrative"]

@@ -50,7 +50,12 @@ def test_all_notebooks_valid_nbformat_v4_and_non_empty():
 
 def test_notebooks_exact_cell_parity_between_notebook_and_experiments():
     for nb_name in NOTEBOOK_FILENAMES:
-        primary = NOTEBOOK_DIR / nb_name
+        primary = NOTEBOOK_DIR.parent.parent / "Notebook" / nb_name
+        if not primary.is_file():
+            # A clean clone has only the packaged copy. Check code portability.
+            for cell in _read_code_cells(EXPERIMENTS_DIR / nb_name):
+                compile(cell, nb_name, "exec")
+            continue
         mirror = EXPERIMENTS_DIR / nb_name
         assert primary.exists(), f"Missing primary notebook: {primary}"
         assert mirror.exists(), f"Missing mirrored notebook: {mirror}"

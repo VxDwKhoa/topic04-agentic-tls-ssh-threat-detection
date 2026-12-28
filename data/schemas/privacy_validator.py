@@ -16,6 +16,7 @@ import pandas as pd
 
 
 FORBIDDEN_COLUMN_PATTERNS = [
+    r"^(?:http_|ssh_(?:user|password|content)|credentials?|file_content|session_secret|sni$|san$)",
     r"^http_body",
     r"^http_uri",
     r"^http_request",
@@ -45,6 +46,34 @@ FORBIDDEN_COLUMN_PATTERNS = [
 IPV4_REGEX = re.compile(r"^(?:[0-9]{1,3}\.){3}[0-9]{1,3}$")
 
 
+UNSAFE_VALUE = re.compile(
+    r"(?:^|\s)(?:GET|HEAD|POST|PUT|PATCH|DELETE|OPTIONS|CONNECT)\s+\S+\s+HTTP/"
+    r"|HTTP/\d(?:\.\d)?\s+\d{3}|(?:^|[\r\n])(?:host|authorization|cookie|set-cookie|user-agent):"
+    r"|-----BEGIN [^-\n]*PRIVATE KEY|(?:CLIENT_RANDOM|[A-Z_]+TRAFFIC_SECRET_\d)\s+"
+    r"|(?:password|passwd|api[_-]?key|session_secret)\s*[:=]|Bearer\s+\S+"
+    r"|github_pat_[A-Za-z0-9_]+|ghp_[A-Za-z0-9]+|https?://",
+    re.I,
+)
+CONN_STATES = frozenset("S0 S1 SF REJ S2 S3 RSTO RSTR RSTOS0 RSTRH SH SHR OTH".split())
+
+
+def prohibited_value(value, column):
+    if isinstance(value, (bytes, bytearray, memoryview, dict)):
+        return True
+    if isinstance(value, (tuple, list, set)) or getattr(value, "ndim", 0):
+        return any(prohibited_value(x, column) for x in value)
+    text = str(value).strip()
+    if column in ("src_host_token", "dst_host_token"):
+        if not re.fullmatch(r"[A-Za-z0-9_-]+", text):
+            return True
+        # A valid pseudonym has no address delimiters and no bare numeric literal.
+        if text.isdecimal():
+            return True
+    if column == "conn_state" and text not in CONN_STATES:
+        return True
+    return bool(UNSAFE_VALUE.search(text))
+
+
 def load_schema_allowlist(schema_path: str) -> Dict[str, Any]:
     with open(schema_path, "r", encoding="utf-8") as f:
         return json.load(f)
@@ -72,13 +101,18 @@ def validate_dataframe_privacy(df: pd.DataFrame, schema_path: str = None, datase
             if re.search(pat, col_lower):
                 violations.append(f"Column '{col}' matches forbidden L7/raw-identity pattern '{pat}'.")
 
-    # 2. Verify pseudonymization of host tokens (ensure no raw IPv4 address strings leaked)
-    for host_col in ["src_host_token", "dst_host_token"]:
-        if host_col in df.columns:
-            sample_vals = df[host_col].dropna().astype(str).head(500)
-            raw_ips = [v for v in sample_vals if IPV4_REGEX.match(v)]
-            if raw_ips:
-                violations.append(f"Column '{host_col}' contains raw un-pseudonymized IPv4 addresses (e.g. {raw_ips[0]}).")
+    # Check every distinct value, including categorical columns and nested arrays.
+    if not df.columns.is_unique:
+        violations.append("Duplicate column names.")
+    for col, series in df.items():
+        if pd.api.types.is_numeric_dtype(series) and col not in ("src_host_token", "dst_host_token", "conn_state"):
+            continue
+        try:
+            values = series.dropna().unique()
+        except TypeError:
+            values = series.dropna()
+        if any(prohibited_value(value, col) for value in values):
+            violations.append(f"Column '{col}' contains prohibited data or invalid metadata.")
 
     passed = len(violations) == 0
     return {

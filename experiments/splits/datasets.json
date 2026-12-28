@@ -1,0 +1,45 @@
+{
+  "zeek": {
+    "test": {
+      "rows": 373,
+      "positive": 121,
+      "sources": 57
+    },
+    "train": {
+      "rows": 2072,
+      "positive": 757,
+      "sources": 279
+    },
+    "val": {
+      "rows": 402,
+      "positive": 132,
+      "sources": 60
+    },
+    "sha256": "2353433e1568c620d828115eee57ea5b30f4e23c892ffcd13a702b1904f76834"
+  },
+  "nfuq": {
+    "train": {
+      "rows": 420897,
+      "positive": 316598,
+      "sources": 2001,
+      "sha256": "32f060c0061e1e60ed9ff8ff57a5209f58e4044a6ccc687cf9397117274a39cb"
+    },
+    "val": {
+      "rows": 90188,
+      "positive": 67839,
+      "sources": 945,
+      "sha256": "094b63ddc02ca47361b36b4b26de188c55bd056f8db863b90d831c710652082e"
+    },
+    "test": {
+      "rows": 141024,
+      "positive": 107672,
+      "sources": 1128,
+      "sha256": "d16845363bded7c5b416b2e23651397db1857d8867648d09a6fb852c72263c9a"
+    },
+    "held_out_within_test": {
+      "ransomware": 1354,
+      "shellcode": 562,
+      "worms": 73
+    }
+  }
+}

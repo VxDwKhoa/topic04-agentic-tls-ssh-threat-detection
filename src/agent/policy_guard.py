@@ -16,6 +16,8 @@ LLM adapter invocation:
 
 from __future__ import annotations
 
+from data.schemas.privacy_validator import prohibited_value
+
 import json
 import re
 from dataclasses import dataclass, field
@@ -203,6 +205,8 @@ class ScopePolicyGuard:
                 if nested:
                     return nested
             return None
+        if prohibited_value(val, col_name):
+            return f"Column '{col_name}' contains prohibited data or invalid metadata."
         s = str(val)
         if s in seen_strs:
             return None
